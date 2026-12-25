@@ -264,7 +264,7 @@ export default function LandingPage() {
           <div className="relative">
             <div className="absolute -inset-4 rounded-[2rem] bg-gradient-to-br from-primary/15 to-accent/15 blur-2xl" />
             <img
-              src="/images/landing/why-choose.jpg"
+              src="/images/landing/why-choose-aesthetic.jpg"
               alt="Indian wedding couple"
               className="relative rounded-[2rem] shadow-2xl"
             />
