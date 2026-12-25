@@ -1,0 +1,157 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  --radius: 1rem;
+  --background: #FAF9FC;
+  --foreground: #19152D;
+  --card: #FFFFFF;
+  --card-foreground: #19152D;
+  --popover: #FFFFFF;
+  --popover-foreground: #19152D;
+  --primary: #6D28D9;
+  --primary-foreground: #FFFFFF;
+  --secondary: #F3E8FF;
+  --secondary-foreground: #6D28D9;
+  --muted: #F3F0F7;
+  --muted-foreground: #77717F;
+  --accent: #EC4899;
+  --accent-foreground: #FFFFFF;
+  --destructive: #C94A5A;
+  --destructive-foreground: #FFFFFF;
+  --border: #E9E3F2;
+  --input: #E9E3F2;
+  --ring: #6D28D9;
+  --chart-1: #6D28D9;
+  --chart-2: #EC4899;
+  --chart-3: #A78BFA;
+  --chart-4: #F9A8D4;
+  --chart-5: #C4B5FD;
+  --sidebar: #FFFFFF;
+  --sidebar-foreground: #19152D;
+  --sidebar-primary: #6D28D9;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: #F3E8FF;
+  --sidebar-accent-foreground: #6D28D9;
+  --sidebar-border: #E9E3F2;
+  --sidebar-ring: #6D28D9;
+}
+
+.dark {
+  --background: #17121B;
+  --foreground: #F7EFF9;
+  --card: #251C29;
+  --card-foreground: #F7EFF9;
+  --popover: #251C29;
+  --popover-foreground: #F7EFF9;
+  --primary: #C5A9CE;
+  --primary-foreground: #241D29;
+  --secondary: #B99BC0;
+  --secondary-foreground: #241D29;
+  --muted: #302436;
+  --muted-foreground: #C7BACB;
+  --accent: #E8C77F;
+  --accent-foreground: #241D29;
+  --destructive: #FF8CA5;
+  --destructive-foreground: #241D29;
+  --border: #44374A;
+  --input: #44374A;
+  --ring: #C5A9CE;
+  --chart-1: #C5A9CE;
+  --chart-2: #B99BC0;
+  --chart-3: #E8C77F;
+  --chart-4: #A78BFA;
+  --chart-5: #C4B5FD;
+  --sidebar: #251C29;
+  --sidebar-foreground: #F7EFF9;
+  --sidebar-primary: #C5A9CE;
+  --sidebar-primary-foreground: #241D29;
+  --sidebar-accent: #302436;
+  --sidebar-accent-foreground: #F7EFF9;
+  --sidebar-border: #44374A;
+  --sidebar-ring: #C5A9CE;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --font-sans: 'Manrope', system-ui, -apple-system, sans-serif;
+  --font-serif: 'Sora', system-ui, sans-serif;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: var(--font-sans);
+  }
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-serif);
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+  .glass {
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+  .gold-text {
+    background: linear-gradient(135deg, #D4AF37, #F5D76E, #D4AF37);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+html {
+  scroll-behavior: smooth;
+}
+body {
+  margin: 0;
+  padding: 0;
+}
