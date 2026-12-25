@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { UserPlus, LogIn } from 'lucide-react'
 import {
   Sparkles,
@@ -400,6 +400,10 @@ export default function LandingPage() {
               <p className="mt-3 text-sm text-muted-foreground">
                 Premium matrimonial platform connecting hearts across India.
               </p>
+              <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm font-semibold">
+                <Link to="/partner/login" className="text-primary hover:underline">Partner Login</Link>
+                <Link to="/partner/register" className="text-muted-foreground transition-colors hover:text-primary">List Your Business</Link>
+              </div>
             </div>
             {[
               { title: 'Company', links: ['About Us', 'How It Works', 'Membership', 'Contact'] },

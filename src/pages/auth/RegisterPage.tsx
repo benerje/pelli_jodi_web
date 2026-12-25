@@ -139,6 +139,10 @@ export default function RegisterPage() {
             Already have an account?{' '}
             <Link to="/login" className="font-semibold text-primary hover:underline">Sign in</Link>
           </div>
+          <div className="mt-2 text-center text-sm text-muted-foreground">
+            Registering for a business?{' '}
+            <Link to="/partner/register" className="font-semibold text-primary hover:underline">Partner signup</Link>
+          </div>
         </div>
       </motion.div>
     </div>

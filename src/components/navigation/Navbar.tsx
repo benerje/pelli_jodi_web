@@ -32,6 +32,12 @@ export function Navbar() {
                 {link.label}
               </a>
             ))}
+            <Link
+              to="/partner/login"
+              className="rounded-full px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
+            >
+              Partner Login
+            </Link>
           </nav>
 
           <div className="hidden items-center gap-3 lg:flex">
@@ -73,6 +79,13 @@ export function Navbar() {
                   {link.label}
                 </a>
               ))}
+              <Link
+                to="/partner/login"
+                onClick={() => setOpen(false)}
+                className="rounded-xl px-4 py-3 text-sm font-medium text-primary transition-colors hover:bg-primary/5"
+              >
+                Partner Login
+              </Link>
               <div className="mt-2 flex flex-col gap-2 border-t border-border/60 pt-3">
                 <Button variant="outline" className="w-full" onClick={() => { setOpen(false); navigate('/login') }}><LogIn className="h-4 w-4" /> Log in</Button>
                 <Button variant="gold" className="w-full" onClick={() => { setOpen(false); navigate('/register') }}><UserPlus className="h-4 w-4" /> Create Profile</Button>

@@ -4,7 +4,7 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { motion } from 'framer-motion'
-import { Mail, Lock, Eye, EyeOff, ArrowRight, Loader2, ArrowLeft } from 'lucide-react'
+import { Mail, Lock, Eye, EyeOff, ArrowRight, Loader2, ArrowLeft, Building2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { login } from '@/services/api/auth'
 import { useSessionStore } from '@/store/sessionStore'
@@ -112,6 +112,15 @@ export default function LoginPage() {
           <div className="mt-2 text-center text-sm text-muted-foreground">
             <Link to="/forgot-password" className="text-primary hover:underline">Forgot password?</Link>
           </div>
+        </div>
+
+        <div className="mt-5 rounded-2xl border border-border/60 bg-card px-4 py-3.5 text-center text-sm text-muted-foreground shadow-sm">
+          <span className="inline-flex items-center gap-1.5 font-medium text-foreground">
+            <Building2 className="h-4 w-4 text-primary" /> Marriage bureau or matchmaker?
+          </span>{' '}
+          <Link to="/partner/login" className="font-semibold text-primary hover:underline">Partner login</Link>
+          <span className="mx-1.5 text-muted-foreground/50">·</span>
+          <Link to="/partner/register" className="font-semibold text-primary hover:underline">List your business</Link>
         </div>
       </motion.div>
     </div>
