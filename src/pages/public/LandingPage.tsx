@@ -43,7 +43,7 @@ export default function LandingPage() {
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_rgba(91,33,182,0.12),_transparent_60%),radial-gradient(ellipse_at_bottom_left,_rgba(212,175,55,0.10),_transparent_60%)]" />
         <div className="absolute -top-32 -right-32 h-96 w-96 rounded-full bg-primary/10 blur-3xl" />
         <div className="absolute -bottom-32 -left-32 h-96 w-96 rounded-full bg-accent/10 blur-3xl" />
-        <img src="/brand/logo-mark.svg" alt="" aria-hidden="true" className="pointer-events-none absolute -right-10 top-10 h-72 w-72 opacity-[0.04] lg:h-96 lg:w-96" />
+        <img src="/brand/logo-mark.svg" alt="" aria-hidden="true" className="pointer-events-none absolute -right-10 top-10 h-72 w-72 object-contain opacity-[0.04] lg:h-96 lg:w-96" />
 
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-10 pb-20 lg:pt-16 lg:pb-32">
           <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
