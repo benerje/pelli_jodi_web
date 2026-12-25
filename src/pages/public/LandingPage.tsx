@@ -279,7 +279,7 @@ export default function LandingPage() {
             <div className="relative">
               <div className="absolute -inset-4 rounded-[2rem] bg-gradient-to-br from-accent/20 to-primary/20 blur-2xl" />
               <img
-                src="/images/landing/horoscope-matching.jpg"
+                src="/images/landing/horoscope-matching-aesthetic.jpg"
                 alt="Horoscope matching"
                 className="relative rounded-[2rem] shadow-2xl"
               />
