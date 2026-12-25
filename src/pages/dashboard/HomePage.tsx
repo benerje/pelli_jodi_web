@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { recommendedProfiles } from '@/services/api/discovery'
 import { ProfileCard } from '@/components/profile/ProfileCard'
+import { BusinessStoriesRow } from '@/components/business/BusinessStoriesRow'
 import { sendInterest } from '@/services/api/interests'
 import { toggleShortlist } from '@/services/api/shortlists'
 import { useQueryClient } from '@tanstack/react-query'
@@ -34,6 +35,8 @@ export default function HomePage() {
 
   return (
     <div className="px-4 pb-4 sm:px-6 sm:pb-6 lg:px-8 lg:pb-8">
+      <BusinessStoriesRow />
+
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="font-serif text-2xl font-bold text-foreground sm:text-3xl">Recommended for you</h1>
