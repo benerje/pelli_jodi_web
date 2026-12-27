@@ -445,6 +445,22 @@ export async function updatePartnerProfile(id: string, payload: PartnerProfileWr
   return res.data.data
 }
 
+export type BiodataImportResult = {
+  extracted_text: string
+  fields: Record<string, unknown>
+  message?: string
+}
+
+export async function importPartnerBiodata(input: { image?: File | null; text?: string }): Promise<BiodataImportResult> {
+  const form = new FormData()
+  if (input.text?.trim()) form.append('text', input.text.trim())
+  if (input.image) form.append('image', input.image)
+  const res = await partnerClient.post('/partner/profiles/import-biodata/', form, {
+    headers: { 'Content-Type': undefined },
+  })
+  return res.data.data
+}
+
 export async function deletePartnerProfile(id: string): Promise<void> {
   await partnerClient.delete(`/partner/profiles/${id}/`)
 }

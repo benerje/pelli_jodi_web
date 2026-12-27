@@ -1,6 +1,8 @@
+import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { recommendedProfiles } from '@/services/api/discovery'
 import { ProfileCard } from '@/components/profile/ProfileCard'
+import { useToast } from '@/components/ui/Toast'
 import { BusinessStoriesRow } from '@/components/business/BusinessStoriesRow'
 import { sendInterest } from '@/services/api/interests'
 import { toggleShortlist } from '@/services/api/shortlists'
@@ -9,21 +11,42 @@ import { Sparkles, Heart, Eye, TrendingUp } from 'lucide-react'
 
 export default function HomePage() {
   const qc = useQueryClient()
+  const toast = useToast()
+  const [optimisticShortlist, setOptimisticShortlist] = useState<Record<string, boolean>>({})
   const { data, isLoading } = useQuery({
     queryKey: ['recommended'],
     queryFn: recommendedProfiles,
   })
 
   const apiProfiles = data?.data ?? []
-  const profiles = apiProfiles 
+  const profiles = apiProfiles.map((p: any) => ({
+    ...p,
+    is_shortlisted: optimisticShortlist[p.id] ?? Boolean(p.is_shortlisted ?? p.shortlisted),
+  }))
 
   const handleInterest = async (id: string) => {
-    await sendInterest(id)
-    qc.invalidateQueries({ queryKey: ['recommended'] })
+    try {
+      await sendInterest(id)
+      qc.invalidateQueries({ queryKey: ['recommended'] })
+      toast.success('Interest sent.')
+    } catch (e) {
+      toast.error((e as Error).message || 'Could not send interest.')
+    }
   }
   const handleShortlist = async (id: string) => {
-    await toggleShortlist(id)
-    qc.invalidateQueries({ queryKey: ['recommended'] })
+    const item: any = apiProfiles.find((p: any) => p.id === id)
+    const current = Boolean(optimisticShortlist[id] ?? item?.is_shortlisted ?? item?.shortlisted)
+    const next = !current
+    setOptimisticShortlist((prev) => ({ ...prev, [id]: next }))
+    try {
+      const res = await toggleShortlist(id)
+      const confirmed = typeof res?.shortlisted === 'boolean' ? res.shortlisted : next
+      setOptimisticShortlist((prev) => ({ ...prev, [id]: confirmed }))
+      qc.invalidateQueries({ queryKey: ['recommended'] })
+    } catch (e) {
+      setOptimisticShortlist((prev) => ({ ...prev, [id]: current }))
+      toast.error((e as Error).message || 'Could not update shortlist.')
+    }
   }
 
   const stats = [

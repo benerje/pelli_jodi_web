@@ -7,22 +7,51 @@ import { toggleShortlist } from '@/services/api/shortlists'
 import { useQueryClient } from '@tanstack/react-query'
 import { SlidersHorizontal, Search } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { useToast } from '@/components/ui/Toast'
 
 export default function MatchesPage() {
   const qc = useQueryClient()
+  const toast = useToast()
   const [filtersOpen, setFiltersOpen] = useState(false)
   const [ageMin, setAgeMin] = useState(21)
   const [ageMax, setAgeMax] = useState(35)
+  const [optimisticShortlist, setOptimisticShortlist] = useState<Record<string, boolean>>({})
 
   const { data, isLoading } = useQuery({
     queryKey: ['discover', ageMin, ageMax],
     queryFn: () => discoverProfiles({ min_age: ageMin, max_age: ageMax, page_size: 24 }),
   })
 
-  const profiles = data?.data ?? []
+  const apiProfiles = data?.data ?? []
+  const profiles = apiProfiles.map((p: any) => ({
+    ...p,
+    is_shortlisted: optimisticShortlist[p.id] ?? Boolean(p.is_shortlisted ?? p.shortlisted),
+  }))
 
-  const handleInterest = async (id: string) => { await sendInterest(id); qc.invalidateQueries({ queryKey: ['discover'] }) }
-  const handleShortlist = async (id: string) => { await toggleShortlist(id); qc.invalidateQueries({ queryKey: ['discover'] }) }
+  const handleInterest = async (id: string) => {
+    try {
+      await sendInterest(id)
+      qc.invalidateQueries({ queryKey: ['discover'] })
+      toast.success('Interest sent.')
+    } catch (e) {
+      toast.error((e as Error).message || 'Could not send interest.')
+    }
+  }
+  const handleShortlist = async (id: string) => {
+    const item: any = apiProfiles.find((p: any) => p.id === id)
+    const current = Boolean(optimisticShortlist[id] ?? item?.is_shortlisted ?? item?.shortlisted)
+    const next = !current
+    setOptimisticShortlist((prev) => ({ ...prev, [id]: next }))
+    try {
+      const res = await toggleShortlist(id)
+      const confirmed = typeof res?.shortlisted === 'boolean' ? res.shortlisted : next
+      setOptimisticShortlist((prev) => ({ ...prev, [id]: confirmed }))
+      qc.invalidateQueries({ queryKey: ['discover'] })
+    } catch (e) {
+      setOptimisticShortlist((prev) => ({ ...prev, [id]: current }))
+      toast.error((e as Error).message || 'Could not update shortlist.')
+    }
+  }
 
   return (
     <div className="p-4 sm:p-6 lg:p-8">

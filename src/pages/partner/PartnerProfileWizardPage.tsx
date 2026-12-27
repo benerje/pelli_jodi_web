@@ -51,6 +51,7 @@ import {
 import {
   createPartnerProfile,
   getPartnerProfile,
+  importPartnerBiodata,
   publishPartnerProfile,
   updatePartnerProfile,
   updatePartnerProfilePhoto,
@@ -256,6 +257,54 @@ const FIELD_STEP: Record<string, number> = {
 type ListFieldName = 'pref_religions' | 'pref_communities' | 'pref_mother_tongues' | 'pref_educations' | 'pref_occupations' | 'pref_states' | 'pref_cities'
 
 type MissingItem = { key: string; label: string; step: number }
+
+const BIODATA_FIELD_MAP: Record<string, keyof ProfileFormValues> = {
+  full_name: 'full_name',
+  date_of_birth: 'date_of_birth',
+  height_cm: 'height_cm',
+  gender: 'gender',
+  marital_status: 'marital_status',
+  mother_tongue: 'mother_tongue',
+  about: 'about',
+  contact_number: 'contact_number',
+  country: 'loc_country',
+  state: 'loc_state',
+  city: 'loc_city',
+  family_location: 'family_location',
+  religion: 'rel_religion',
+  community: 'rel_community',
+  sub_community: 'rel_sub_community',
+  gothram: 'rel_gothram',
+  raasi: 'rel_raasi',
+  star: 'rel_star',
+  manglik_status: 'rel_manglik_status',
+  highest_education: 'edu_highest_education',
+  occupation: 'occ_occupation',
+  employer: 'occ_employer',
+  annual_income_min: 'occ_income_min',
+  annual_income_max: 'occ_income_max',
+  family_type: 'fam_family_type',
+  father_occupation: 'fam_father_occupation',
+  mother_occupation: 'fam_mother_occupation',
+  brothers: 'fam_brothers',
+  sisters: 'fam_sisters',
+  horoscope_notes: 'horoscope_notes',
+}
+
+function normalizeImportedValue(key: keyof ProfileFormValues, value: unknown): string | null {
+  if (value == null) return null
+  if (key === 'height_cm' || key === 'occ_income_min' || key === 'occ_income_max' || key === 'fam_brothers' || key === 'fam_sisters') {
+    const n = typeof value === 'number' ? value : Number(String(value).replace(/[^\d.]/g, ''))
+    if (!Number.isFinite(n) || n < 0) return null
+    return String(Math.round(n))
+  }
+  if (typeof value === 'string') {
+    const trimmed = value.trim()
+    return trimmed || null
+  }
+  if (typeof value === 'number' && Number.isFinite(value)) return String(Math.round(value))
+  return null
+}
 
 // ----------------------------------------------------------------------------- payload helpers
 const cleanText = (value?: string | null): string => (value ?? '').trim()
@@ -674,6 +723,11 @@ export default function PartnerProfileWizardPage() {
   const [savedAt, setSavedAt] = useState<string | null>(null)
   const [autosaveError, setAutosaveError] = useState<string | null>(null)
   const [unsaved, setUnsaved] = useState(false)
+  const [importOpen, setImportOpen] = useState(true)
+  const [importText, setImportText] = useState('')
+  const [importImage, setImportImage] = useState<File | null>(null)
+  const [importing, setImporting] = useState(false)
+  const [importMessage, setImportMessage] = useState<string | null>(null)
 
   const busyRef = useRef(false)
   const loadedIdRef = useRef<string | null>(null)
@@ -888,6 +942,58 @@ export default function PartnerProfileWizardPage() {
     },
     []
   )
+
+  // --------------------------------------------------------------------------- biodata import
+  const applyImportedFields = (raw: Record<string, unknown>) => {
+    let applied = 0
+    for (const [sourceKey, value] of Object.entries(raw)) {
+      const field = BIODATA_FIELD_MAP[sourceKey]
+      if (!field) continue
+      const normalized = normalizeImportedValue(field, value)
+      if (!normalized) continue
+
+      // Respect constrained option fields.
+      if (field === 'gender' && normalized !== 'male' && normalized !== 'female') continue
+      if (field === 'marital_status' && !(normalized in MARITAL_STATUS_LABELS)) continue
+      if (field === 'rel_manglik_status' && !['yes', 'no', 'anshik', 'dont_know'].includes(normalized)) continue
+
+      const current = (getValues(field) as string | undefined)?.trim?.() ?? ''
+      if (current) continue
+
+      setValue(field, normalized as never, { shouldDirty: true, shouldValidate: false })
+      clearError(field)
+      applied += 1
+    }
+    return applied
+  }
+
+  const handleImportBiodata = async () => {
+    const text = importText.trim()
+    if (!text && !importImage) {
+      toast.error('Upload a biodata photo or paste biodata text first.')
+      return
+    }
+    setImporting(true)
+    setImportMessage(null)
+    try {
+      const result = await importPartnerBiodata({ image: importImage, text })
+      const applied = applyImportedFields((result.fields || {}) as Record<string, unknown>)
+      if (result.extracted_text && !text) setImportText(result.extracted_text)
+      const message =
+        applied > 0
+          ? `Filled ${applied} field${applied === 1 ? '' : 's'} from the biodata. Please review before saving.`
+          : result.message || 'No matching fields were detected. You can still fill the form manually.'
+      setImportMessage(message)
+      if (applied > 0) toast.success(`Imported ${applied} field${applied === 1 ? '' : 's'} from biodata.`)
+      else toast.info(message)
+    } catch (err) {
+      const message = errorMessage(err, 'Could not extract biodata details.')
+      setImportMessage(message)
+      toast.error(message)
+    } finally {
+      setImporting(false)
+    }
+  }
 
   // --------------------------------------------------------------------------- step navigation
   function goNext() {
@@ -1373,6 +1479,97 @@ export default function PartnerProfileWizardPage() {
               Publish Profile
             </Button>
           </div>
+        </div>
+
+        {/* Import from biodata */}
+        <div className="mt-6 rounded-2xl border border-primary/15 bg-[#FBF8FC] p-4 sm:p-5">
+          <button
+            type="button"
+            onClick={() => setImportOpen((v) => !v)}
+            className="flex w-full items-start justify-between gap-3 text-left"
+            aria-expanded={importOpen}
+          >
+            <div className="flex items-start gap-3">
+              <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                <Sparkles className="h-5 w-5" />
+              </span>
+              <div>
+                <p className="text-sm font-semibold text-foreground">Import from biodata (optional)</p>
+                <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+                  Upload a biodata photo or paste biodata text. We’ll read it with open-source PaddleOCR and fill matching fields for you to review.
+                </p>
+              </div>
+            </div>
+            <span className="rounded-full border border-border/70 bg-white px-2.5 py-1 text-[11px] font-semibold text-muted-foreground">
+              {importOpen ? 'Hide' : 'Show'}
+            </span>
+          </button>
+
+          {importOpen ? (
+            <div className="mt-4 space-y-4">
+              <div className="grid gap-4 lg:grid-cols-[1fr_220px]">
+                <div>
+                  <label htmlFor="biodata-text" className="mb-1.5 block text-xs font-semibold text-foreground">
+                    Paste biodata text
+                  </label>
+                  <textarea
+                    id="biodata-text"
+                    value={importText}
+                    onChange={(e) => setImportText(e.target.value)}
+                    className={textareaClass + ' min-h-[140px] bg-white'}
+                    placeholder={'Name: Priya Sharma\nDOB: 12/08/1998\nHeight: 5\'4"\nReligion: Hindu\nEducation: B.Tech\nOccupation: Software Engineer\nCity: Hyderabad'}
+                  />
+                </div>
+                <div>
+                  <p className="mb-1.5 block text-xs font-semibold text-foreground">Or upload photo/screenshot</p>
+                  <label className="flex min-h-[140px] cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-border/70 bg-white px-4 py-4 text-center transition hover:border-primary/40 hover:bg-secondary/20">
+                    <ImagePlus className="h-7 w-7 text-primary/70" />
+                    <span className="mt-2 text-sm font-medium text-foreground">
+                      {importImage ? importImage.name : 'Choose biodata image'}
+                    </span>
+                    <span className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
+                      JPG, JPEG, PNG, WebP. Clear text works best.
+                    </span>
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/jpg,image/png,image/webp,image/bmp,image/tiff,.jpg,.jpeg,.png,.webp,.bmp,.tiff"
+                      className="hidden"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0] ?? null
+                        setImportImage(file)
+                        e.target.value = ''
+                      }}
+                    />
+                  </label>
+                  {importImage ? (
+                    <button
+                      type="button"
+                      onClick={() => setImportImage(null)}
+                      className="mt-2 text-xs font-medium text-muted-foreground underline underline-offset-2 hover:text-foreground"
+                    >
+                      Remove image
+                    </button>
+                  ) : null}
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3">
+                <Button type="button" onClick={handleImportBiodata} disabled={importing} className="h-10">
+                  {importing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+                  {importing ? 'Extracting details…' : 'Extract & fill details'}
+                </Button>
+                <p className="text-[11px] leading-relaxed text-muted-foreground">
+                  Existing filled fields are kept. Review all imported values before saving.
+                </p>
+              </div>
+
+              {importMessage ? (
+                <div className="rounded-xl border border-border/70 bg-white px-3 py-2.5 text-xs leading-relaxed text-foreground/80">
+                  {importMessage}
+                </div>
+              ) : null}
+            </div>
+          ) : null}
         </div>
 
         {/* Progress + stepper */}
