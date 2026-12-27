@@ -206,7 +206,7 @@ export default function LandingPage() {
       </AnimatedSection>
 
       {/* How it works */}
-      <AnimatedSection id="how-it-works" className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-20 lg:py-28">
+      <AnimatedSection id="how-it-works" className="mx-auto max-w-7xl px-4 pb-8 pt-20 sm:px-6 lg:px-8 lg:py-28">
         <div className="text-center">
           <span className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-4 py-1.5 text-sm font-medium text-primary">
             <Sparkles className="h-4 w-4" /> Simple Process
@@ -246,7 +246,7 @@ export default function LandingPage() {
       </AnimatedSection>
 
       {/* Why choose */}
-      <AnimatedSection id="about" className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-20 lg:py-28">
+      <AnimatedSection id="about" className="mx-auto max-w-7xl px-4 pb-20 pt-8 sm:px-6 lg:px-8 lg:py-28">
         <div className="grid gap-12 lg:grid-cols-2 lg:gap-20">
           <div>
             <span className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-4 py-1.5 text-sm font-medium text-primary">

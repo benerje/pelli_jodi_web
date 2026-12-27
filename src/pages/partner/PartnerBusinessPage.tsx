@@ -599,12 +599,13 @@ export default function PartnerBusinessPage() {
                 <img src="/brand/pellijodi-logo.png" alt="PelliJodi" className="h-6 w-auto rounded-md bg-white/95 px-1.5 py-0.5" />
               </div>
             </div>
-            <div className="px-5 pb-5">
+            <div className="px-5 pb-5 pt-4">
               <BusinessLogo
                 name={watchedName || business.business_name}
                 logoUrl={logoUrl}
                 size="lg"
-                className="-mt-9 rounded-2xl shadow-lg ring-4 ring-white"
+                className="h-16 w-16 rounded-2xl shadow-sm ring-1 ring-border/60"
+                imgClassName="p-2"
               />
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 <h3 className="font-serif text-lg font-bold text-foreground">{watchedName || business.business_name}</h3>

@@ -76,8 +76,8 @@ function BusinessHeaderSkeleton() {
   return (
     <div className="overflow-hidden rounded-[2rem] border border-border/60 bg-white shadow-sm">
       <Skeleton className="h-24 w-full rounded-none" />
-      <div className="px-5 pb-6 sm:px-8">
-        <Skeleton className="-mt-12 h-24 w-24 rounded-[2rem] ring-4 ring-white" />
+      <div className="px-5 pb-6 pt-5 sm:px-8 sm:pt-6">
+        <Skeleton className="h-20 w-20 rounded-[1.5rem] ring-4 ring-white sm:h-24 sm:w-24" />
         <div className="mt-4 space-y-3">
           <Skeleton className="h-8 w-2/3 max-w-sm" />
           <Skeleton className="h-4 w-1/2 max-w-xs" />
@@ -379,15 +379,15 @@ export default function BusinessDiscoveryPage() {
                 </div>
               </div>
 
-              <div className="px-5 pb-6 sm:px-8">
-                <div className="-mt-12 flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
-                  <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-end">
+              <div className="px-5 pb-6 pt-5 sm:px-8 sm:pt-6">
+                <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
+                  <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-center">
                     <BusinessLogo
                       name={business.business_name}
                       logoUrl={business.logo_url}
                       size="xl"
-                      className="h-24 w-24 rounded-[1.75rem] shadow-xl ring-4 ring-white sm:h-28 sm:w-28"
-                      imgClassName="p-3"
+                      className="h-20 w-20 rounded-[1.5rem] shadow-md ring-1 ring-border/60 sm:h-24 sm:w-24"
+                      imgClassName="p-2.5"
                     />
                     <div className="min-w-0 pb-1">
                       <div className="flex flex-wrap items-center gap-2">

@@ -25,7 +25,6 @@ import PartnerProfilesPage from '@/pages/partner/PartnerProfilesPage'
 import PartnerProfileWizardPage from '@/pages/partner/PartnerProfileWizardPage'
 import PartnerInterestsPage from '@/pages/partner/PartnerInterestsPage'
 import PartnerBusinessPage from '@/pages/partner/PartnerBusinessPage'
-import PartnerSubscriptionPage from '@/pages/partner/PartnerSubscriptionPage'
 import PartnerSettingsPage from '@/pages/partner/PartnerSettingsPage'
 import BusinessDirectoryPage from '@/pages/businesses/BusinessDirectoryPage'
 import BusinessDiscoveryPage from '@/pages/businesses/BusinessDiscoveryPage'
@@ -57,7 +56,7 @@ const router = createBrowserRouter([
           { path: 'profiles/:id/edit', element: <PartnerProfileWizardPage /> },
           { path: 'interests', element: <PartnerInterestsPage /> },
           { path: 'business', element: <PartnerBusinessPage /> },
-          { path: 'subscription', element: <PartnerSubscriptionPage /> },
+          { path: 'subscription', element: <Navigate to="/partner/dashboard" replace /> },
           { path: 'settings', element: <PartnerSettingsPage /> },
         ],
       },

@@ -35,7 +35,6 @@ const navItems = [
   { to: '/partner/profiles/new', label: 'Add New Profile', icon: PlusCircle },
   { to: '/partner/interests', label: 'Interests & Enquiries', icon: Heart },
   { to: '/partner/business', label: 'Business Profile', icon: Building2 },
-  { to: '/partner/subscription', label: 'Subscription / Plans', icon: CreditCard },
   { to: '/partner/settings', label: 'Settings', icon: Settings },
 ]
 
@@ -54,7 +53,6 @@ function titleFor(pathname: string): { title: string; subtitle: string } {
   if (pathname.startsWith('/partner/profiles')) return { title: 'My Profiles', subtitle: 'Publish, lock and manage your profile catalogue' }
   if (pathname.startsWith('/partner/interests')) return { title: 'Interests & Enquiries', subtitle: 'Members who want to connect with your profiles' }
   if (pathname.startsWith('/partner/business')) return { title: 'Business Profile', subtitle: 'Branding and contact details shown on PelliJodi' }
-  if (pathname.startsWith('/partner/subscription')) return { title: 'Subscription & Plans', subtitle: 'Your plan limits and usage this month' }
   if (pathname.startsWith('/partner/settings')) return { title: 'Settings', subtitle: 'Account, password and security' }
   return { title: 'Partner Portal', subtitle: 'Manage your matrimony business' }
 }
@@ -295,9 +293,6 @@ export function PartnerLayout() {
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onSelect={() => navigate('/partner/business')}>
                   <Building2 className="h-4 w-4" /> Business Profile
-                </DropdownMenuItem>
-                <DropdownMenuItem onSelect={() => navigate('/partner/subscription')}>
-                  <CreditCard className="h-4 w-4" /> Subscription
                 </DropdownMenuItem>
                 <DropdownMenuItem onSelect={() => navigate('/partner/settings')}>
                   <Settings className="h-4 w-4" /> Settings
