@@ -9,13 +9,13 @@ import {
   Users,
   CheckCircle2,
   Crown,
-  ChevronDown,
-  BadgeCheck,
   Lock,
+  BadgeCheck,
   Search,
   UserRound,
   MessageCircleHeart,
   Quote,
+  Building2,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { AnimatedSection, FadeIn } from '@/components/common/AnimatedSection'
@@ -26,13 +26,15 @@ const testimonials = [
   { name: 'Divya & Suresh', location: 'Chennai', text: 'PelliJodi felt premium and trustworthy from day one. Our families connected too.', image: '/testimonials/divya-suresh.jpg' },
 ]
 
-const faqs = [
-  { q: 'How does PelliJodi work?', a: 'Create your profile, browse matches, send interests, and connect. Our smart matching helps you find compatible partners faster.' },
-  { q: 'Is my profile information safe?', a: 'Yes. We use secure storage, privacy controls, and verification. You control what others see.' },
-  { q: 'Can I use PelliJodi for free?', a: 'Yes, you can create a profile and explore basic matches for free. Upgrade for unlimited features.' },
-  { q: 'How are matches recommended?', a: 'Based on your preferences, community, location, education, and partner expectations.' },
-  { q: 'Can I hide my profile?', a: 'Yes, you can control profile visibility from your settings at any time.' },
-]
+function SectionOrnament({ align = 'center' }: { align?: 'center' | 'left' }) {
+  return (
+    <div className={align === 'center' ? 'mt-5 flex items-center justify-center gap-2' : 'mt-5 flex items-center gap-2'}>
+      <span className="h-px w-10 bg-gradient-to-r from-transparent to-primary/40" />
+      <Sparkles className="h-3.5 w-3.5 text-accent" />
+      <span className="h-px w-10 bg-gradient-to-l from-transparent to-primary/40" />
+    </div>
+  )
+}
 
 export default function LandingPage() {
   const navigate = useNavigate()
@@ -92,23 +94,31 @@ export default function LandingPage() {
                   <LogIn className="h-5 w-5" /> Explore Matches
                 </Button>
               </motion.div>
+              <motion.p
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.8, delay: 0.4 }}
+                className="mt-3 text-xs text-muted-foreground"
+              >
+                Start free — upgrade anytime. No credit card required.
+              </motion.p>
 
               <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ duration: 0.8, delay: 0.5 }}
-                className="mt-10 flex items-center gap-6 text-sm text-muted-foreground"
+                className="mt-8 flex flex-wrap items-center gap-2 text-sm text-muted-foreground"
               >
-                <div className="flex items-center gap-2">
-                  <CheckCircle2 className="h-5 w-5 text-green-600" />
+                <div className="flex items-center gap-1.5 rounded-full border border-border/60 bg-white/70 px-3 py-1.5 shadow-sm backdrop-blur-sm">
+                  <CheckCircle2 className="h-4 w-4 text-green-600" />
                   <span>Verified profiles</span>
                 </div>
-                <div className="flex items-center gap-2">
-                  <ShieldCheck className="h-5 w-5 text-primary" />
+                <div className="flex items-center gap-1.5 rounded-full border border-border/60 bg-white/70 px-3 py-1.5 shadow-sm backdrop-blur-sm">
+                  <ShieldCheck className="h-4 w-4 text-primary" />
                   <span>Privacy first</span>
                 </div>
-                <div className="flex items-center gap-2">
-                  <Heart className="h-5 w-5 text-accent" fill="currentColor" />
+                <div className="flex items-center gap-1.5 rounded-full border border-border/60 bg-white/70 px-3 py-1.5 shadow-sm backdrop-blur-sm">
+                  <Heart className="h-4 w-4 text-accent" fill="currentColor" />
                   <span>Trusted by families</span>
                 </div>
               </motion.div>
@@ -125,8 +135,8 @@ export default function LandingPage() {
                 <div className="relative overflow-hidden rounded-[2rem] border border-border/60 bg-white shadow-2xl">
                   <img
                     src="/images/landing/hero-couple.jpg"
-                    alt="Happy Indian couple"
-                    className="h-[420px] w-full object-cover sm:h-[520px] lg:h-[600px]"
+                    alt="Indian bride and groom holding hands"
+                    className="h-[420px] w-full object-cover object-[center_68%] sm:h-[520px] lg:h-[600px]"
                   />
                   <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent p-6 text-white">
                     <div className="flex items-center gap-2 text-sm opacity-90">
@@ -177,14 +187,18 @@ export default function LandingPage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12">
           <div className="grid grid-cols-2 gap-6 md:grid-cols-4">
             {[
-              { v: '2M+', l: 'Registered Profiles' },
-              { v: '50K+', l: 'Success Stories' },
-              { v: '95%', l: 'Match Accuracy' },
-              { v: '24/7', l: 'Support' },
+              { v: '2M+', l: 'Registered Profiles', icon: Users },
+              { v: '50K+', l: 'Success Stories', icon: Heart },
+              { v: '95%', l: 'Match Accuracy', icon: Sparkles },
+              { v: '24/7', l: 'Support', icon: MessageCircleHeart },
             ].map((s) => (
               <FadeIn key={s.l} className="text-center">
+                <div className="mx-auto mb-3 flex h-9 w-9 items-center justify-center rounded-full bg-primary/5 text-primary ring-1 ring-primary/10">
+                  <s.icon className="h-4 w-4" />
+                </div>
                 <div className="font-serif text-3xl font-bold text-primary sm:text-4xl">{s.v}</div>
-                <div className="mt-1 text-sm text-muted-foreground">{s.l}</div>
+                <div className="mx-auto mt-2 h-0.5 w-8 rounded-full bg-gradient-to-r from-primary/40 to-accent/40" />
+                <div className="mt-1.5 text-sm text-muted-foreground">{s.l}</div>
               </FadeIn>
             ))}
           </div>
@@ -203,16 +217,17 @@ export default function LandingPage() {
           <p className="mx-auto mt-4 max-w-2xl text-muted-foreground">
             Three simple steps to find your perfect life partner.
           </p>
+          <SectionOrnament />
         </div>
 
         <div className="mt-14 grid gap-6 md:grid-cols-3">
           {[
-            { icon: UserRound, title: 'Create Profile', desc: 'Build a detailed profile with photos, preferences, and family details in minutes.' },
-            { icon: Search, title: 'Discover Matches', desc: 'Explore compatible profiles filtered by your preferences and community.' },
-            { icon: MessageCircleHeart, title: 'Connect & Marry', desc: 'Send interests, chat securely, and take the next step together.' },
+            { icon: UserRound, title: 'Create Profile', desc: 'Build a detailed profile with photos, preferences, and family details in minutes.', detail: 'Takes ~5 minutes' },
+            { icon: Search, title: 'Discover Matches', desc: 'Explore compatible profiles filtered by your preferences and community.', detail: 'Smart filters' },
+            { icon: MessageCircleHeart, title: 'Connect & Marry', desc: 'Send interests, chat securely, and take the next step together.', detail: 'Private chat' },
           ].map((step, i) => (
             <FadeIn key={step.title} delay={i * 0.1}>
-              <div className="group relative h-full rounded-3xl border border-border/60 bg-white p-8 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
+              <div className="group relative h-full rounded-3xl border border-border/60 bg-white p-8 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary/25 hover:shadow-xl">
                 <div className="absolute -top-4 left-8 flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-primary to-secondary text-sm font-bold text-white shadow-md">
                   {i + 1}
                 </div>
@@ -221,6 +236,9 @@ export default function LandingPage() {
                 </div>
                 <h3 className="mt-5 font-serif text-xl font-bold text-foreground">{step.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{step.desc}</p>
+                <span className="mt-4 inline-flex items-center rounded-full bg-primary/5 px-2.5 py-1 text-[11px] font-medium text-primary">
+                  {step.detail}
+                </span>
               </div>
             </FadeIn>
           ))}
@@ -240,6 +258,7 @@ export default function LandingPage() {
             <p className="mt-4 text-muted-foreground">
               Every feature is crafted to make your search safe, simple, and successful.
             </p>
+            <SectionOrnament align="left" />
             <div className="mt-8 space-y-5">
               {[
                 { icon: BadgeCheck, title: 'Verified Profiles', desc: 'Profiles are reviewed and verified for authenticity.' },
@@ -248,8 +267,8 @@ export default function LandingPage() {
                 { icon: Crown, title: 'Premium Experience', desc: 'Elegant design with dedicated support for premium members.' },
               ].map((f) => (
                 <FadeIn key={f.title}>
-                  <div className="flex gap-4">
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+                  <div className="group -m-2 flex gap-4 rounded-2xl p-2 transition-colors duration-300 hover:bg-white/70">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary ring-1 ring-primary/10 transition-transform duration-300 group-hover:scale-105">
                       <f.icon className="h-6 w-6" />
                     </div>
                     <div>
@@ -268,6 +287,9 @@ export default function LandingPage() {
               alt="Indian wedding couple"
               className="relative rounded-[2rem] shadow-2xl"
             />
+            <div className="absolute bottom-5 left-5 flex items-center gap-2 rounded-2xl border border-white/60 bg-white/90 px-4 py-2.5 text-xs font-semibold text-foreground shadow-lg backdrop-blur">
+              <ShieldCheck className="h-4 w-4 text-primary" /> Your privacy, your control
+            </div>
           </div>
         </div>
       </AnimatedSection>
@@ -283,6 +305,9 @@ export default function LandingPage() {
                 alt="Horoscope matching"
                 className="relative rounded-[2rem] shadow-2xl"
               />
+              <div className="absolute right-5 top-5 flex items-center gap-2 rounded-2xl border border-white/60 bg-white/90 px-4 py-2.5 text-xs font-semibold text-foreground shadow-lg backdrop-blur">
+                <Star className="h-4 w-4 text-accent" fill="currentColor" /> Guna Milan · 36 points
+              </div>
             </div>
             <div>
               <span className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-4 py-1.5 text-sm font-medium text-primary">
@@ -295,6 +320,7 @@ export default function LandingPage() {
                 PelliJodi brings traditional horoscope compatibility together with modern
                 matchmaking — so families can trust both heart and heritage.
               </p>
+              <SectionOrnament align="left" />
               <div className="mt-8 grid gap-4 sm:grid-cols-2">
                 {[
                   { title: 'Kundali Matching', desc: 'Compare birth charts for compatibility.' },
@@ -303,7 +329,7 @@ export default function LandingPage() {
                   { title: 'Family Alignment', desc: 'Shared values and traditions.' },
                 ].map((f) => (
                   <FadeIn key={f.title}>
-                    <div className="rounded-2xl border border-border/60 bg-white p-5 shadow-sm">
+                    <div className="rounded-2xl border border-border/60 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-md">
                       <div className="flex items-center gap-2">
                         <Star className="h-5 w-5 text-accent" fill="currentColor" />
                         <h3 className="font-serif text-base font-bold text-foreground">{f.title}</h3>
@@ -327,18 +353,28 @@ export default function LandingPage() {
           <h2 className="mt-4 font-serif text-3xl font-bold text-foreground sm:text-4xl lg:text-5xl">
             Real couples, real love
           </h2>
+          <SectionOrnament />
         </div>
 
         <div className="mt-12 grid gap-6 md:grid-cols-3">
           {testimonials.map((t, i) => (
             <FadeIn key={t.name} delay={i * 0.1}>
-              <div className="h-full rounded-3xl border border-border/60 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
-                <Quote className="h-8 w-8 text-accent/60" />
+              <div className="h-full rounded-3xl border border-border/60 bg-gradient-to-br from-white to-primary/[0.03] p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary/25 hover:shadow-xl">
+                <div className="flex items-center justify-between">
+                  <Quote className="h-8 w-8 text-accent/60" />
+                  <div className="flex items-center gap-0.5 text-accent">
+                    {Array.from({ length: 5 }).map((_, star) => (
+                      <Star key={star} className="h-3.5 w-3.5" fill="currentColor" />
+                    ))}
+                  </div>
+                </div>
                 <p className="mt-3 text-sm leading-relaxed text-foreground/80">“{t.text}”</p>
                 <div className="mt-6 flex items-center gap-3">
                   <img src={t.image} alt={t.name} className="h-12 w-12 rounded-full object-cover ring-2 ring-accent/30" />
                   <div>
-                    <div className="font-serif text-sm font-bold text-foreground">{t.name}</div>
+                    <div className="flex items-center gap-1.5 font-serif text-sm font-bold text-foreground">
+                      {t.name} <BadgeCheck className="h-3.5 w-3.5 text-primary" />
+                    </div>
                     <div className="text-xs text-muted-foreground">{t.location}</div>
                   </div>
                 </div>
@@ -348,49 +384,67 @@ export default function LandingPage() {
         </div>
       </AnimatedSection>
 
-      {/* FAQ */}
-      <AnimatedSection className="bg-muted/40 py-20 lg:py-28">
-        <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
-          <div className="text-center">
-            <h2 className="font-serif text-3xl font-bold text-foreground sm:text-4xl">Frequently Asked Questions</h2>
-          </div>
-          <div className="mt-10 space-y-3">
-            {faqs.map((f, i) => (
-              <details key={i} className="group rounded-2xl border border-border/60 bg-white p-5 shadow-sm transition-all open:shadow-md">
-                <summary className="flex cursor-pointer list-none items-center justify-between font-medium text-foreground">
-                  {f.q}
-                  <ChevronDown className="h-5 w-5 text-muted-foreground transition-transform group-open:rotate-180" />
-                </summary>
-                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{f.a}</p>
-              </details>
-            ))}
-          </div>
-        </div>
-      </AnimatedSection>
-
-      {/* CTA */}
-      <AnimatedSection className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-20 lg:py-28">
-        <div className="relative overflow-hidden rounded-[2rem] bg-primary px-8 py-16 text-center text-white shadow-2xl lg:px-16 lg:py-20">
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_rgba(255,255,255,0.12),_transparent_60%),radial-gradient(ellipse_at_bottom_left,_rgba(212,175,55,0.15),_transparent_60%)]" />
-          <div className="relative">
-            <h2 className="font-serif text-3xl font-bold sm:text-4xl lg:text-5xl">Your perfect match is waiting</h2>
-            <p className="mx-auto mt-4 max-w-xl text-white/80">
-              Join thousands of families who found their perfect Jodi on PelliJodi.
-            </p>
-            <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-              <Button size="xl" variant="gold" onClick={() => navigate('/register')}>
-                <UserPlus className="h-5 w-5" /> Create Free Profile
-              </Button>
-              <Button size="xl" variant="outline" className="border-white/40 bg-white/10 text-white hover:bg-white/20" onClick={() => navigate('/login')}>
-                <LogIn className="h-5 w-5" /> Sign In
-              </Button>
+      {/* Partner login */}
+      <AnimatedSection className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16 lg:py-24">
+        <div className="flex flex-col items-center justify-between gap-5 rounded-3xl border border-border/60 bg-gradient-to-br from-white via-white to-primary/[0.04] p-6 text-center shadow-sm transition-shadow duration-300 hover:shadow-md sm:flex-row sm:items-center sm:p-8 sm:text-left">
+          <div className="flex w-full min-w-0 flex-1 flex-col items-center gap-4 sm:flex-row sm:items-start">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+              <Building2 className="h-6 w-6" />
             </div>
+            <div className="w-full min-w-0">
+              <div className="mb-2 flex justify-center sm:justify-start">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-accent/25 bg-accent/5 px-2.5 py-1 text-[11px] font-semibold text-primary">
+                  <Sparkles className="h-3 w-3" /> Free plan available
+                </span>
+              </div>
+              <h2 className="font-serif text-xl font-bold text-foreground sm:text-2xl">
+                Are you a marriage bureau or matchmaker?
+              </h2>
+              <p className="mx-auto mt-1 max-w-2xl text-sm text-muted-foreground sm:mx-0">
+                Sign in to the partner portal to manage client profiles, publish your business page and stories, and respond to member interests.
+              </p>
+              <div className="mt-4 grid w-full gap-3 text-left sm:grid-cols-3">
+                {[
+                  {
+                    title: 'Partner login',
+                    desc: 'Use your registered business email or mobile number and password. Partner and member sessions stay separate.',
+                  },
+                  {
+                    title: 'Business profile',
+                    desc: 'Add your logo, description, address, contact details, WhatsApp, website and social links for your public page.',
+                  },
+                  {
+                    title: 'Client profiles',
+                    desc: 'Create profiles with education, family, horoscope, preferences and photos, then handle interests from one dashboard.',
+                  },
+                ].map((item) => (
+                  <div key={item.title} className="rounded-2xl border border-border/60 bg-background/60 p-3 transition-colors hover:border-primary/25 hover:bg-white">
+                    <div className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
+                      <CheckCircle2 className="h-3.5 w-3.5 text-green-600" /> {item.title}
+                    </div>
+                    <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{item.desc}</p>
+                  </div>
+                ))}
+              </div>
+              <p className="mt-3 text-xs text-muted-foreground">
+                New partner? Register your business and get listed in the public directory. Forgot your password? Use the reset link on the partner login page.
+              </p>
+            </div>
+          </div>
+          <div className="flex w-full shrink-0 flex-col gap-2 sm:w-auto sm:flex-row">
+            <Button variant="outline" size="sm" onClick={() => navigate('/partner/login')}>
+              <LogIn className="h-4 w-4" /> Partner Login
+            </Button>
+            <Button variant="gold" size="sm" onClick={() => navigate('/partner/register')}>
+              <Building2 className="h-4 w-4" /> List Your Business
+            </Button>
           </div>
         </div>
       </AnimatedSection>
 
       {/* Footer */}
-      <footer className="border-t border-border/60 bg-white">
+      <footer className="border-t border-border/60 bg-gradient-to-b from-white to-[#FBF8FC]">
+        <div className="h-0.5 bg-gradient-to-r from-transparent via-accent/40 to-transparent" />
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12">
           <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
             <div>
