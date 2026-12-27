@@ -389,12 +389,6 @@ export default function PartnerDashboardPage() {
             <UsageBar label="Profile views this month" meter={usage.monthly_profile_views} />
             <UsageBar label="Contact requests this month" meter={usage.monthly_contact_requests} />
           </div>
-          <Link
-            to="/partner/subscription"
-            className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full border border-primary/25 px-4 py-2.5 text-sm font-semibold text-primary transition hover:bg-primary/5"
-          >
-            View plans & usage <ArrowRight className="h-4 w-4" />
-          </Link>
         </section>
       </div>
 

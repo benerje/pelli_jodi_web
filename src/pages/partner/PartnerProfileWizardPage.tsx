@@ -2078,19 +2078,13 @@ export default function PartnerProfileWizardPage() {
               </li>
               <li className="flex items-start gap-2">
                 <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
-                Active profiles use a slot from your plan. If the limit is reached, unpublish one or upgrade in Subscription.
+                Active profiles use a slot from your plan. If the limit is reached, unpublish one of your active profiles.
               </li>
               <li className="flex items-start gap-2">
                 <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
                 Your business logo and name are co-branded on the public profile, always with “Powered by PelliJodi”.
               </li>
             </ul>
-            <Link
-              to="/partner/subscription"
-              className="mt-4 inline-flex w-full items-center justify-between rounded-2xl border border-border/60 bg-[#FBF8FC] px-3.5 py-2.5 text-xs font-semibold text-foreground transition hover:border-primary/30 hover:text-primary"
-            >
-              View plans & limits <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
           </section>
         </aside>
       </div>
