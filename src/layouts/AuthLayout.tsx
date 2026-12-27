@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { Home, Sparkles, Heart, MessageCircle, User, Menu, X, LogOut, HelpCircle, Bell } from 'lucide-react'
 import { useSessionStore } from '@/store/sessionStore'
 import { logout } from '@/services/api/auth'
@@ -31,7 +31,9 @@ export function AuthLayout() {
       {/* Desktop sidebar */}
       <aside className="hidden w-64 shrink-0 flex-col border-r border-border/60 bg-white lg:flex">
         <div className="flex h-16 items-center gap-2.5 border-b border-border/60 px-6">
-          <img src="/brand/pellijodi-logo.png" alt="PelliJodi" className="h-9 w-auto" />
+          <Link to="/dashboard" aria-label="Go to dashboard" className="inline-flex items-center">
+            <img src="/brand/pellijodi-logo.png" alt="PelliJodi" className="h-9 w-auto" />
+          </Link>
         </div>
         <nav className="flex-1 space-y-1 p-4">
           {tabs.map((t) => (
@@ -68,7 +70,9 @@ export function AuthLayout() {
 
       {/* Mobile top bar */}
       <div className="fixed inset-x-0 top-0 z-40 flex h-14 items-center justify-between border-b border-border/60 bg-white/90 px-4 backdrop-blur lg:hidden">
-        <img src="/brand/pellijodi-logo.png" alt="PelliJodi" className="h-8 w-auto" />
+        <Link to="/dashboard" aria-label="Go to dashboard" className="inline-flex items-center">
+          <img src="/brand/pellijodi-logo.png" alt="PelliJodi" className="h-8 w-auto" />
+        </Link>
         <div className="flex items-center gap-2">
           <button className="relative flex h-9 w-9 items-center justify-center rounded-full text-foreground">
             <Bell className="h-5 w-5" />
@@ -86,7 +90,9 @@ export function AuthLayout() {
           <div className="absolute inset-0 bg-black/40" onClick={() => setSidebarOpen(false)} />
           <div className="absolute left-0 top-0 h-full w-72 bg-white shadow-2xl">
             <div className="flex h-14 items-center justify-between border-b border-border/60 px-4">
-              <img src="/brand/pellijodi-logo.png" alt="PelliJodi" className="h-8 w-auto" />
+              <Link to="/dashboard" aria-label="Go to dashboard" onClick={() => setSidebarOpen(false)} className="inline-flex items-center">
+                <img src="/brand/pellijodi-logo.png" alt="PelliJodi" className="h-8 w-auto" />
+              </Link>
               <button onClick={() => setSidebarOpen(false)} className="flex h-9 w-9 items-center justify-center rounded-full">
                 <X className="h-5 w-5" />
               </button>

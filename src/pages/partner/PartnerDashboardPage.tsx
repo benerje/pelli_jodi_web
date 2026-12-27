@@ -423,7 +423,7 @@ export default function PartnerDashboardPage() {
                 <li key={profile.id} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
                   <div className="h-14 w-12 shrink-0 overflow-hidden rounded-xl border border-border/60 bg-muted">
                     {profile.primary_photo ? (
-                      <img src={profile.primary_photo.thumbnail_url || profile.primary_photo.url} alt={profile.full_name || 'Profile'} className="h-full w-full object-cover" />
+                      <img src={profile.primary_photo.thumbnail_url || profile.primary_photo.url} alt={profile.full_name || 'Profile'} className="h-full w-full object-cover object-top" />
                     ) : (
                       <div className="flex h-full w-full items-center justify-center bg-secondary/60 text-primary/60">
                         <User className="h-5 w-5" />

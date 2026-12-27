@@ -1,5 +1,5 @@
 import { useState, useRef } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button'
 import { profileSchema, STEPS, TOTAL_STEPS, type ProfileFormValues } from '@/schemas/profile'
 import { createProfile, uploadPhoto } from '@/services/api/profiles'
 import { useSessionStore } from '@/store/sessionStore'
+import { formatHeightFeet, heightOptions } from '@/lib/height'
 
 function Field({ label, children, required }: { label: string; children: React.ReactNode; required?: boolean }) {
   return (
@@ -184,7 +185,9 @@ export default function CreateProfilePage() {
     <div className="min-h-screen bg-background">
       <header className="border-b border-border/60 bg-white">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <img src="/brand/pellijodi-logo.png" alt="PelliJodi" className="h-9 w-auto" />
+          <Link to="/dashboard" aria-label="Go to dashboard" className="inline-flex items-center">
+            <img src="/brand/pellijodi-logo.png" alt="PelliJodi" className="h-9 w-auto" />
+          </Link>
           <div className="text-sm text-muted-foreground">Step {step + 1} of {TOTAL_STEPS}</div>
         </div>
       </header>
@@ -235,7 +238,14 @@ export default function CreateProfilePage() {
                   </div>
                   <div className="grid gap-4 sm:grid-cols-2">
                     <Field label="Date of birth" required><input {...register('date_of_birth')} type="date" className={inputClass} /></Field>
-                    <Field label="Height (cm)" required><input {...register('height_cm')} type="number" className={inputClass} /></Field>
+                    <Field label="Height (feet)" required>
+                      <select {...register('height_cm')} className={inputClass}>
+                        <option value="">Select height</option>
+                        {heightOptions(watch('height_cm')).map((option) => (
+                          <option key={option.value} value={option.value}>{option.label}</option>
+                        ))}
+                      </select>
+                    </Field>
                   </div>
                   {errors.date_of_birth && <p className="text-xs text-destructive">{errors.date_of_birth.message}</p>}
                   <div className="grid gap-4 sm:grid-cols-2">
@@ -369,8 +379,22 @@ export default function CreateProfilePage() {
                     <Field label="Preferred max age"><input {...register('pref_max_age')} type="number" className={inputClass} /></Field>
                   </div>
                   <div className="grid gap-4 sm:grid-cols-2">
-                    <Field label="Preferred min height (cm)"><input {...register('pref_min_height_cm')} type="number" className={inputClass} /></Field>
-                    <Field label="Preferred max height (cm)"><input {...register('pref_max_height_cm')} type="number" className={inputClass} /></Field>
+                    <Field label="Preferred min height (feet)">
+                      <select {...register('pref_min_height_cm', { setValueAs: (value) => (value === '' || value == null ? null : Number(value)) })} className={inputClass}>
+                        <option value="">No minimum</option>
+                        {heightOptions(watch('pref_min_height_cm')).map((option) => (
+                          <option key={option.value} value={option.value}>{option.label}</option>
+                        ))}
+                      </select>
+                    </Field>
+                    <Field label="Preferred max height (feet)">
+                      <select {...register('pref_max_height_cm', { setValueAs: (value) => (value === '' || value == null ? null : Number(value)) })} className={inputClass}>
+                        <option value="">No maximum</option>
+                        {heightOptions(watch('pref_max_height_cm')).map((option) => (
+                          <option key={option.value} value={option.value}>{option.label}</option>
+                        ))}
+                      </select>
+                    </Field>
                   </div>
                   <div className="grid gap-4 sm:grid-cols-2">
                     <Field label="Preferred min income"><input {...register('pref_min_income')} type="number" className={inputClass} /></Field>
@@ -397,7 +421,7 @@ export default function CreateProfilePage() {
                     <div className="grid grid-cols-3 gap-3 sm:grid-cols-4">
                       {photoPreviews.map((src, i) => (
                         <div key={i} className="relative aspect-square overflow-hidden rounded-xl">
-                          <img src={src} alt="" className="h-full w-full object-cover" />
+                          <img src={src} alt="" className="h-full w-full object-cover object-top" />
                           <button
                             type="button"
                             onClick={() => removePhoto(i)}
@@ -425,7 +449,7 @@ export default function CreateProfilePage() {
                       { label: 'Full name', value: watch('full_name') },
                       { label: 'Gender', value: watch('gender') },
                       { label: 'Date of birth', value: watch('date_of_birth') },
-                      { label: 'Height (cm)', value: watch('height_cm') },
+                      { label: 'Height', value: formatHeightFeet(watch('height_cm')) },
                       { label: 'Marital status', value: watch('marital_status') },
                       { label: 'Mother tongue', value: watch('mother_tongue') },
                       { label: 'Religion', value: watch('rel_religion') },

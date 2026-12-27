@@ -17,6 +17,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { useToast } from '@/components/ui/Toast'
+import { formatHeightFeet } from '@/lib/height'
 import {
   listPartnerInterests,
   respondPartnerInterest,
@@ -65,7 +66,7 @@ function SenderAvatar({ sender }: { sender: PartnerSender | null }) {
         src={photo}
         alt={sender?.full_name || 'Member'}
         loading="lazy"
-        className="h-16 w-16 shrink-0 rounded-2xl border border-border/60 object-cover shadow-sm sm:h-20 sm:w-20"
+        className="h-16 w-16 shrink-0 rounded-2xl border border-border/60 object-cover object-top shadow-sm sm:h-20 sm:w-20"
       />
     )
   }
@@ -94,7 +95,7 @@ function InterestCard({
   const senderLocation = [sender?.city, sender?.state].filter(Boolean).join(', ')
   const senderMeta = [
     sender?.age != null ? `${sender.age} yrs` : '',
-    sender?.height_cm ? `${sender.height_cm} cm` : '',
+    sender?.height_cm ? formatHeightFeet(sender.height_cm) : '',
     sender?.religion,
     sender?.community,
   ]
@@ -142,7 +143,7 @@ function InterestCard({
           <div className="flex items-center gap-2.5">
             <div className="h-11 w-9 shrink-0 overflow-hidden rounded-lg border border-border/60 bg-white">
               {receiverPhoto ? (
-                <img src={receiverPhoto} alt={item.profile.full_name || 'Profile'} className="h-full w-full object-cover" />
+                <img src={receiverPhoto} alt={item.profile.full_name || 'Profile'} className="h-full w-full object-cover object-top" />
               ) : (
                 <div className="flex h-full w-full items-center justify-center text-primary/50">
                   <User className="h-4 w-4" />

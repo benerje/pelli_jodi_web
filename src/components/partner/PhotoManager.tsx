@@ -105,7 +105,7 @@ export function PhotoManager({
                 <img
                   src={photo.thumbnail_url || photo.url}
                   alt="Profile photo"
-                  className={cn('h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]', photo.is_private && 'saturate-[0.75]')}
+                  className={cn('h-full w-full object-cover object-top transition duration-300 group-hover:scale-[1.03]', photo.is_private && 'saturate-[0.75]')}
                 />
               </div>
               {photo.is_primary ? (

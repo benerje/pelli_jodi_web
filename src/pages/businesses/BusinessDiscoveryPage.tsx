@@ -28,6 +28,7 @@ import { Button } from '@/components/ui/button'
 import { Field, inputClass, selectClass } from '@/components/ui/form'
 import { Skeleton, SkeletonCard } from '@/components/ui/Skeleton'
 import { getBusiness, getBusinessProfiles, type BusinessProfile } from '@/services/api/businesses'
+import { formatHeightFeet } from '@/lib/height'
 import { cn } from '@/lib/utils'
 
 const PAGE_SIZE = 12
@@ -101,7 +102,7 @@ function BusinessProfileCard({ profile }: { profile: BusinessProfile }) {
             src={photo}
             alt={profile.full_name || 'Profile photo'}
             loading="lazy"
-            className="h-full w-full object-cover"
+            className="h-full w-full object-cover object-top"
           />
         ) : (
           <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-primary/60">
@@ -132,7 +133,7 @@ function BusinessProfileCard({ profile }: { profile: BusinessProfile }) {
         <div className="flex flex-wrap gap-1.5">
           {profile.height_cm ? (
             <span className="inline-flex items-center gap-1 rounded-full bg-[#FBF8FC] px-2.5 py-1 text-[11px] font-medium text-foreground/80">
-              <Ruler className="h-3 w-3 text-primary" /> {profile.height_cm} cm
+              <Ruler className="h-3 w-3 text-primary" /> {formatHeightFeet(profile.height_cm)}
             </span>
           ) : null}
           {profile.marital_status ? (

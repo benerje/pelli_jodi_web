@@ -14,6 +14,7 @@ import {
 import type { BusinessProfile } from '@/services/api/businesses'
 import type { PartnerProfileDetail } from '@/services/api/partner'
 import { CoBrand, StatusPill } from '@/components/partner/BusinessIdentity'
+import { formatHeightFeet } from '@/lib/height'
 import { cn } from '@/lib/utils'
 
 export type PreviewPhoto = { url: string; is_primary?: boolean }
@@ -247,7 +248,7 @@ export function ProfilePreview({
         <div>
           <div className="relative aspect-[4/5] overflow-hidden rounded-2xl border border-border/60 bg-gradient-to-br from-[#F3E8FF] via-[#FBF8FC] to-[#FFF8E6]">
             {primary ? (
-              <img src={primary.url} alt={name} className="h-full w-full object-cover" />
+              <img src={primary.url} alt={name} className="h-full w-full object-cover object-top" />
             ) : (
               <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-primary/60">
                 <div className="flex h-20 w-20 items-center justify-center rounded-full bg-white/80 shadow-sm">
@@ -270,7 +271,7 @@ export function ProfilePreview({
             <div className="mt-2 grid grid-cols-4 gap-1.5">
               {photos.slice(0, 8).map((photo, index) => (
                 <div key={`${photo.url}-${index}`} className="aspect-square overflow-hidden rounded-lg border border-border/60 bg-muted">
-                  <img src={photo.url} alt={`${name} photo ${index + 1}`} className="h-full w-full object-cover" />
+                  <img src={photo.url} alt={`${name} photo ${index + 1}`} className="h-full w-full object-cover object-top" />
                 </div>
               ))}
             </div>
@@ -314,7 +315,7 @@ export function ProfilePreview({
             <p className="mt-1 text-sm text-muted-foreground">
               {[
                 profile.age != null ? `${profile.age} yrs` : '',
-                profile.height_cm ? `${profile.height_cm} cm` : '',
+                profile.height_cm ? formatHeightFeet(profile.height_cm) : '',
                 MARITAL_STATUS_LABELS[profile.marital_status] || profile.marital_status,
                 profile.profile_for ? `Profile for ${PROFILE_FOR_LABELS[profile.profile_for] || profile.profile_for}` : '',
               ]
@@ -333,7 +334,7 @@ export function ProfilePreview({
             <div className="grid gap-2 sm:grid-cols-2">
               <DetailRow icon={User} label="Gender" value={GENDER_LABELS[profile.gender] || profile.gender} />
               <DetailRow icon={CalendarDays} label="Date of birth" value={profile.date_of_birth} />
-              <DetailRow icon={Ruler} label="Height" value={profile.height_cm ? `${profile.height_cm} cm` : ''} />
+              <DetailRow icon={Ruler} label="Height" value={profile.height_cm ? formatHeightFeet(profile.height_cm) : ''} />
               <DetailRow icon={Heart} label="Marital status" value={MARITAL_STATUS_LABELS[profile.marital_status] || profile.marital_status} />
               <DetailRow icon={MapPin} label="Location" value={location} />
               <DetailRow icon={Languages} label="Mother tongue" value={profile.mother_tongue} />

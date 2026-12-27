@@ -117,7 +117,7 @@ function PartnerProfileCardView({
             src={photo}
             alt={`${profile.full_name || 'Profile'} primary photo`}
             loading="lazy"
-            className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]"
+            className="h-full w-full object-cover object-top transition duration-500 group-hover:scale-[1.04]"
           />
         ) : (
           <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-primary/55">

@@ -1,5 +1,5 @@
 import { useSessionStore } from '@/store/sessionStore'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { LogOut, User } from 'lucide-react'
 import { logout } from '@/services/api/auth'
@@ -20,7 +20,9 @@ export default function DashboardPage() {
     <div className="min-h-screen bg-background">
       <header className="border-b border-border/60 bg-white">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <img src="/brand/pellijodi-logo.png" alt="PelliJodi" className="h-9 w-auto" />
+          <Link to="/dashboard" aria-label="Go to dashboard" className="inline-flex items-center">
+            <img src="/brand/pellijodi-logo.png" alt="PelliJodi" className="h-9 w-auto" />
+          </Link>
           <Button variant="ghost" size="sm" onClick={handleLogout}>
             <LogOut className="h-4 w-4" /> Logout
           </Button>

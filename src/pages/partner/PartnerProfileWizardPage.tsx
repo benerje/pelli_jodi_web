@@ -40,6 +40,7 @@ import { Skeleton } from '@/components/ui/Skeleton'
 import { useToast } from '@/components/ui/Toast'
 import { StatusPill } from '@/components/partner/BusinessIdentity'
 import { PhotoManager } from '@/components/partner/PhotoManager'
+import { heightOptions } from '@/lib/height'
 import {
   MANGLIK_LABELS,
   MARITAL_STATUS_LABELS,
@@ -446,7 +447,7 @@ export function validateProfile(values: ProfileFormValues): Record<string, strin
 
   if (values.height_cm.trim()) {
     const height = parseOptionalInt(values.height_cm)
-    if (height == null || height < 100 || height > 250) errors.height_cm = 'Height must be a whole number between 100 and 250 cm.'
+    if (height == null || height < 100 || height > 250) errors.height_cm = 'Select a valid height.'
   }
 
   if (values.about.trim().length > 2000) errors.about = 'Keep the about section under 2,000 characters.'
@@ -479,10 +480,10 @@ export function validateProfile(values: ProfileFormValues): Record<string, strin
   const minHeight = parseOptionalInt(values.pref_min_height_cm)
   const maxHeight = parseOptionalInt(values.pref_max_height_cm)
   if (values.pref_min_height_cm.trim() && (minHeight == null || minHeight < 100 || minHeight > 250)) {
-    errors.pref_min_height_cm = 'Height must be between 100 and 250 cm.'
+    errors.pref_min_height_cm = 'Select a valid minimum height.'
   }
   if (values.pref_max_height_cm.trim() && (maxHeight == null || maxHeight < 100 || maxHeight > 250)) {
-    errors.pref_max_height_cm = 'Height must be between 100 and 250 cm.'
+    errors.pref_max_height_cm = 'Select a valid maximum height.'
   }
   if (!errors.pref_min_height_cm && !errors.pref_max_height_cm && minHeight != null && maxHeight != null && minHeight > maxHeight) {
     errors.pref_max_height_cm = 'Maximum height cannot be less than minimum height.'
@@ -1505,8 +1506,13 @@ export default function PartnerProfileWizardPage() {
                     <input id="pf-date_of_birth" type="date" {...reg('date_of_birth')} max={maxDob} min="1900-01-01" className={inputClass + ' pl-10'} />
                   </div>
                 </Field>
-                <Field label="Height (cm)" htmlFor="pf-height_cm" required error={errors.height_cm}>
-                  <input id="pf-height_cm" type="number" inputMode="numeric" min={100} max={250} step={1} {...reg('height_cm')} className={inputClass} placeholder="e.g. 165" />
+                <Field label="Height (feet)" htmlFor="pf-height_cm" required error={errors.height_cm}>
+                  <select id="pf-height_cm" {...reg('height_cm')} className={selectClass}>
+                    <option value="">Select height</option>
+                    {heightOptions(values.height_cm).map((option) => (
+                      <option key={option.value} value={option.value}>{option.label}</option>
+                    ))}
+                  </select>
                 </Field>
                 <Field label="Marital status" htmlFor="pf-marital_status" required error={errors.marital_status}>
                   <select id="pf-marital_status" {...reg('marital_status')} className={selectClass}>
@@ -1766,11 +1772,21 @@ export default function PartnerProfileWizardPage() {
                   <input id="pf-pref_max_age" type="number" inputMode="numeric" min={18} max={80} step={1} {...reg('pref_max_age')} className={inputClass} placeholder="40" />
                 </Field>
                 <div className="hidden lg:block" aria-hidden="true" />
-                <Field label="Minimum height (cm)" htmlFor="pf-pref_min_height_cm" error={errors.pref_min_height_cm} hint="Optional — leave blank for no minimum.">
-                  <input id="pf-pref_min_height_cm" type="number" inputMode="numeric" min={100} max={250} step={1} {...reg('pref_min_height_cm')} className={inputClass} placeholder="e.g. 150" />
+                <Field label="Minimum height (feet)" htmlFor="pf-pref_min_height_cm" error={errors.pref_min_height_cm} hint="Optional — leave blank for no minimum.">
+                  <select id="pf-pref_min_height_cm" {...reg('pref_min_height_cm')} className={selectClass}>
+                    <option value="">No minimum</option>
+                    {heightOptions(values.pref_min_height_cm).map((option) => (
+                      <option key={option.value} value={option.value}>{option.label}</option>
+                    ))}
+                  </select>
                 </Field>
-                <Field label="Maximum height (cm)" htmlFor="pf-pref_max_height_cm" error={errors.pref_max_height_cm} hint="Optional — leave blank for no maximum.">
-                  <input id="pf-pref_max_height_cm" type="number" inputMode="numeric" min={100} max={250} step={1} {...reg('pref_max_height_cm')} className={inputClass} placeholder="e.g. 185" />
+                <Field label="Maximum height (feet)" htmlFor="pf-pref_max_height_cm" error={errors.pref_max_height_cm} hint="Optional — leave blank for no maximum.">
+                  <select id="pf-pref_max_height_cm" {...reg('pref_max_height_cm')} className={selectClass}>
+                    <option value="">No maximum</option>
+                    {heightOptions(values.pref_max_height_cm).map((option) => (
+                      <option key={option.value} value={option.value}>{option.label}</option>
+                    ))}
+                  </select>
                 </Field>
                 <div className="hidden lg:block" aria-hidden="true" />
                 <Field label="Minimum annual income (₹)" htmlFor="pf-pref_min_income" error={errors.pref_min_income} hint="Optional.">
@@ -1846,7 +1862,7 @@ export default function PartnerProfileWizardPage() {
                           )}
                         >
                           <div className="aspect-[4/5]">
-                            <img src={item.preview} alt={item.file.name} className="h-full w-full object-cover" />
+                            <img src={item.preview} alt={item.file.name} className="h-full w-full object-cover object-top" />
                           </div>
                           {item.isPrimary ? (
                             <span className="absolute left-2 top-2 rounded-full bg-primary px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white shadow">

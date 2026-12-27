@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { getMyProfile } from '@/services/api/profiles'
 import { User, MapPin, GraduationCap, Heart } from 'lucide-react'
+import { formatHeightFeet } from '@/lib/height'
 
 export default function MyProfilePage() {
   const { data: profile, isLoading } = useQuery({ queryKey: ['myProfile'], queryFn: getMyProfile })
@@ -29,7 +30,7 @@ export default function MyProfilePage() {
           <div className="overflow-hidden rounded-3xl border border-border/60 bg-white shadow-sm">
             <div className="aspect-[3/4] bg-muted">
               {profile.photos?.[0]?.url ? (
-                <img src={profile.photos[0].url} alt={profile.full_name} className="h-full w-full object-cover" />
+                <img src={profile.photos[0].url} alt={profile.full_name} className="h-full w-full object-cover object-top" />
               ) : (
                 <div className="flex h-full w-full items-center justify-center text-muted-foreground">
                   <User className="h-16 w-16" />
@@ -55,7 +56,7 @@ export default function MyProfilePage() {
               ['Full name', profile.full_name],
               ['Gender', profile.gender],
               ['Date of birth', profile.date_of_birth],
-              ['Height', profile.height_cm ? `${profile.height_cm} cm` : '—'],
+              ['Height', profile.height_cm ? formatHeightFeet(profile.height_cm) : '—'],
               ['Marital status', profile.marital_status],
               ['Mother tongue', profile.mother_tongue],
             ]},

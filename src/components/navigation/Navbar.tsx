@@ -4,6 +4,8 @@ import { ChevronDown, Menu, X, LogIn, UserPlus } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Button } from '@/components/ui/button'
 import { Modal } from '@/components/ui/Modal'
+import { useSessionStore } from '@/store/sessionStore'
+import { usePartnerStore } from '@/store/partnerStore'
 
 const navLinks = [
   { label: 'How It Works', href: '#how-it-works' },
@@ -23,13 +25,19 @@ export function Navbar() {
   const [open, setOpen] = useState(false)
   const [faqOpen, setFaqOpen] = useState(false)
   const navigate = useNavigate()
+  const memberStatus = useSessionStore((s) => s.status)
+  const partnerStatus = usePartnerStore((s) => s.status)
+  const isMember = memberStatus === 'authenticated'
+  const isPartner = partnerStatus === 'authenticated'
+  const logoTo = isMember ? '/dashboard' : isPartner ? '/partner/dashboard' : '/'
+  const logoLabel = isMember ? 'Go to member dashboard' : isPartner ? 'Go to partner dashboard' : 'PelliJodi home'
 
   return (
     <>
       <header className="sticky top-0 z-50 w-full">
         <div className="glass border-b border-border/60">
           <div className="mx-auto flex h-18 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-            <Link to="/" className="flex items-center translate-y-1.5 lg:translate-y-0">
+            <Link to={logoTo} aria-label={logoLabel} className="flex items-center translate-y-1.5 lg:translate-y-0">
               <img src="/brand/pellijodi-logo.png" alt="PelliJodi" className="h-8 w-auto sm:h-10 lg:h-12" />
             </Link>
 

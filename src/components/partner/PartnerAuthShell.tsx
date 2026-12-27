@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { ArrowLeft, ArrowUpRight, BadgeCheck, BarChart3, Inbox, Users } from 'lucide-react'
+import { usePartnerStore } from '@/store/partnerStore'
 
 const highlights = [
   { icon: Users, title: 'Manage every profile in one place', text: 'Draft, publish, lock and update profiles from your team dashboard.' },
@@ -21,13 +22,20 @@ export function PartnerAuthShell({
   heading: string
   subheading: string
 }) {
+  const partnerStatus = usePartnerStore((s) => s.status)
+  const logoTo = partnerStatus === 'authenticated' ? '/partner/dashboard' : '/'
+
   return (
     <div className="flex min-h-screen bg-[#FBF8FC]">
       <aside className="relative hidden w-[46%] max-w-[620px] shrink-0 flex-col justify-between overflow-hidden bg-[#2A1733] px-10 py-10 text-white lg:flex xl:px-14">
         <div className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-[#6D28D9]/30 blur-3xl" aria-hidden="true" />
         <div className="pointer-events-none absolute -bottom-28 -left-16 h-80 w-80 rounded-full bg-[#D0A840]/15 blur-3xl" aria-hidden="true" />
         <div className="relative flex items-center justify-between">
-          <Link to="/" className="inline-flex items-center gap-2 rounded-2xl bg-white/95 px-3 py-2 shadow-lg">
+          <Link
+            to={logoTo}
+            aria-label={partnerStatus === 'authenticated' ? 'Go to partner dashboard' : 'PelliJodi home'}
+            className="inline-flex items-center gap-2 rounded-2xl bg-white/95 px-3 py-2 shadow-lg"
+          >
             <img src="/brand/pellijodi-logo.png" alt="PelliJodi" className="h-8 w-auto" />
           </Link>
           <span className="rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#F1DB9B]">
