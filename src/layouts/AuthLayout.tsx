@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
-import { Home, Sparkles, Heart, MessageCircle, User, Menu, X, LogOut, HelpCircle, Bell } from 'lucide-react'
+import { Home, Sparkles, Heart, MessageCircle, User, Menu, X, LogOut, HelpCircle, Bell, ShieldAlert } from 'lucide-react'
 import { useSessionStore } from '@/store/sessionStore'
 import { logout } from '@/services/api/auth'
 import { clearTokens } from '@/services/storage/tokenStorage'
@@ -18,6 +18,18 @@ export function AuthLayout() {
   const [menuOpen, setMenuOpen] = useState(false)
   const navigate = useNavigate()
   const clearSession = useSessionStore((s) => s.clearSession)
+  const role = useSessionStore((s) => s.role)
+  const setRole = useSessionStore((s) => s.setRole)
+
+  useEffect(() => {
+    if (role) return
+    import('@/services/api/auth').then(({ fetchMe }) => {
+      fetchMe().then((me: any) => {
+        const nextRole = me?.user?.role ?? null
+        if (nextRole) setRole(nextRole)
+      }).catch(() => {})
+    }).catch(() => {})
+  }, [role, setRole])
 
   const handleLogout = () => {
     clearSession()
@@ -34,6 +46,11 @@ export function AuthLayout() {
           <Link to="/dashboard" aria-label="Go to dashboard" className="inline-flex items-center">
             <img src="/brand/pellijodi-logo.png" alt="PelliJodi" className="h-9 w-auto" />
           </Link>
+          {role === 'super_admin' ? (
+            <span className="rounded-full bg-destructive/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-destructive">
+              S Admin
+            </span>
+          ) : null}
         </div>
         <nav className="flex-1 space-y-1 p-4">
           {tabs.map((t) => (
@@ -53,6 +70,16 @@ export function AuthLayout() {
         </nav>
 
         <div className="border-t border-border/60 p-4">
+          {role === 'super_admin' ? (
+            <NavLink
+              to="/admin"
+              className={({ isActive }) =>
+                `flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-medium transition-colors ${isActive ? 'bg-destructive/10 text-destructive' : 'text-muted-foreground hover:bg-muted hover:text-foreground'}`
+              }
+            >
+              <ShieldAlert className="h-5 w-5" /> Admin
+            </NavLink>
+          ) : null}
           <NavLink
             to="/help"
             className="flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
@@ -70,9 +97,16 @@ export function AuthLayout() {
 
       {/* Mobile top bar */}
       <div className="fixed inset-x-0 top-0 z-40 flex h-14 items-center justify-between border-b border-border/60 bg-white/90 px-4 backdrop-blur lg:hidden">
-        <Link to="/dashboard" aria-label="Go to dashboard" className="inline-flex items-center">
-          <img src="/brand/pellijodi-logo.png" alt="PelliJodi" className="h-8 w-auto" />
-        </Link>
+        <div className="flex items-center gap-2">
+          <Link to="/dashboard" aria-label="Go to dashboard" className="inline-flex items-center">
+            <img src="/brand/pellijodi-logo.png" alt="PelliJodi" className="h-8 w-auto" />
+          </Link>
+          {role === 'super_admin' ? (
+            <span className="rounded-full bg-destructive/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-destructive">
+              S Admin
+            </span>
+          ) : null}
+        </div>
         <div className="flex items-center gap-2">
           <button className="relative flex h-9 w-9 items-center justify-center rounded-full text-foreground">
             <Bell className="h-5 w-5" />
@@ -90,9 +124,16 @@ export function AuthLayout() {
           <div className="absolute inset-0 bg-black/40" onClick={() => setSidebarOpen(false)} />
           <div className="absolute left-0 top-0 h-full w-72 bg-white shadow-2xl">
             <div className="flex h-14 items-center justify-between border-b border-border/60 px-4">
-              <Link to="/dashboard" aria-label="Go to dashboard" onClick={() => setSidebarOpen(false)} className="inline-flex items-center">
-                <img src="/brand/pellijodi-logo.png" alt="PelliJodi" className="h-8 w-auto" />
-              </Link>
+              <div className="flex items-center gap-2">
+                <Link to="/dashboard" aria-label="Go to dashboard" onClick={() => setSidebarOpen(false)} className="inline-flex items-center">
+                  <img src="/brand/pellijodi-logo.png" alt="PelliJodi" className="h-8 w-auto" />
+                </Link>
+                {role === 'super_admin' ? (
+                  <span className="rounded-full bg-destructive/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-destructive">
+                    S Admin
+                  </span>
+                ) : null}
+              </div>
               <button onClick={() => setSidebarOpen(false)} className="flex h-9 w-9 items-center justify-center rounded-full">
                 <X className="h-5 w-5" />
               </button>
@@ -115,6 +156,17 @@ export function AuthLayout() {
               ))}
             </nav>
             <div className="border-t border-border/60 p-4">
+              {role === 'super_admin' ? (
+                <NavLink
+                  to="/admin"
+                  onClick={() => setSidebarOpen(false)}
+                  className={({ isActive }) =>
+                    `flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition-colors ${isActive ? 'bg-destructive/10 text-destructive' : 'text-muted-foreground hover:bg-muted hover:text-foreground'}`
+                  }
+                >
+                  <ShieldAlert className="h-5 w-5" /> Admin
+                </NavLink>
+              ) : null}
               <button onClick={handleLogout} className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-muted-foreground hover:text-destructive">
                 <LogOut className="h-5 w-5" /> Logout
               </button>

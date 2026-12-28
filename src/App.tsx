@@ -17,6 +17,8 @@ import InterestsPage from '@/pages/interests/InterestsPage'
 import ChatsPage from '@/pages/chats/ChatsPage'
 import MyProfilePage from '@/pages/profile/MyProfilePage'
 import CreateProfilePage from '@/pages/profiles/CreateProfilePage'
+import AdminPage from '@/pages/admin/AdminPage'
+import ProfileDetailPage from '@/pages/profiles/ProfileDetailPage'
 import PartnerLoginPage from '@/pages/partner/PartnerLoginPage'
 import PartnerRegisterPage from '@/pages/partner/PartnerRegisterPage'
 import PartnerForgotPasswordPage from '@/pages/partner/PartnerForgotPasswordPage'
@@ -73,7 +75,9 @@ const router = createBrowserRouter([
           { path: '/interests', element: <InterestsPage /> },
           { path: '/chats', element: <ChatsPage /> },
           { path: '/profile', element: <MyProfilePage /> },
+          { path: '/profiles/:id', element: <ProfileDetailPage /> },
           { path: '/create-profile', element: <CreateProfilePage /> },
+          { path: '/admin', element: <AdminPage /> },
         ],
       },
     ],

@@ -1,12 +1,13 @@
 import { apiClient } from './client'
 import { saveTokens, clearTokens, getRefreshToken } from '@/services/storage/tokenStorage'
 
-export type AuthUser = { id: string; mobile_number: string | null; email: string | null }
+export type AuthUser = { id: string; mobile_number: string | null; email: string | null; role?: string; is_staff?: boolean }
 
 export type AuthResult = {
   userId: string
   profileComplete: boolean
   profileId: string | null
+  role: string | null
   user: AuthUser
 }
 
@@ -18,6 +19,7 @@ export async function login(identifier: string, password: string): Promise<AuthR
     userId: data.user.id,
     profileComplete: data.profile?.status === 'active',
     profileId: data.profile?.id ?? null,
+    role: data.user?.role ?? null,
     user: data.user,
   }
 }
@@ -35,6 +37,7 @@ export async function register(input: { fullName: string; email: string; mobileN
     userId: data.user.id,
     profileComplete: data.profile?.status === 'active',
     profileId: data.profile?.id ?? null,
+    role: data.user?.role ?? null,
     user: data.user,
   }
 }

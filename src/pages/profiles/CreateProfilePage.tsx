@@ -1,24 +1,25 @@
-import { useState, useRef } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useEffect, useState, useRef } from 'react'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
-  ArrowRight, Check, X, FileText, Loader2, Upload,
+  ArrowRight, X, FileText, Loader2, Upload,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { profileSchema, STEPS, TOTAL_STEPS, type ProfileFormValues } from '@/schemas/profile'
-import { createProfile, uploadPhoto } from '@/services/api/profiles'
+import { createProfile, getMyProfile, updateProfile, uploadPhoto } from '@/services/api/profiles'
 import { useSessionStore } from '@/store/sessionStore'
 import { formatHeightFeet, heightOptions } from '@/lib/height'
 
-function Field({ label, children, required }: { label: string; children: React.ReactNode; required?: boolean }) {
+function Field({ label, children, required, error }: { label: string; children: React.ReactNode; required?: boolean; error?: string }) {
   return (
-    <div className="space-y-1.5">
+    <div className="space-y-1.5" data-field-error={error ? 'true' : undefined}>
       <label className="block text-sm font-medium text-foreground">
         {label} {required && <span className="text-destructive">*</span>}
       </label>
       {children}
+      {error ? <p className="text-xs text-destructive">{error}</p> : null}
     </div>
   )
 }
@@ -27,14 +28,16 @@ const inputClass = 'h-11 w-full rounded-xl border border-border bg-background px
 
 export default function CreateProfilePage() {
   const navigate = useNavigate()
+  const [searchParams, setSearchParams] = useSearchParams()
   const setSession = useSessionStore((s) => s.setSession)
   const session = useSessionStore()
-  const [step, setStep] = useState(0)
+  const initialStep = Math.min(Math.max(Number(searchParams.get('step') || 0), 0), TOTAL_STEPS - 1)
+  const [step, setStep] = useState(initialStep)
   const [photos, setPhotos] = useState<File[]>([])
   const [photoPreviews, setPhotoPreviews] = useState<string[]>([])
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [success, setSuccess] = useState<string | null>(null)
+  const [hasExistingProfile, setHasExistingProfile] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   const form = useForm<ProfileFormValues>({
@@ -55,7 +58,105 @@ export default function CreateProfilePage() {
     },
   })
 
-  const { register, handleSubmit, trigger, watch, formState: { errors } } = form
+  const { register, handleSubmit, trigger, watch, reset, formState: { errors } } = form
+
+  useEffect(() => {
+    const current = searchParams.get('step')
+    if (current !== String(step)) {
+      setSearchParams({ step: String(step) }, { replace: true })
+    }
+  }, [step, searchParams, setSearchParams])
+
+  useEffect(() => {
+    getMyProfile().then((p: any) => {
+      if (!p) return
+      setHasExistingProfile(true)
+      reset({
+        full_name: p.full_name || '',
+        profile_for: p.profile_for || 'self',
+        gender: p.gender || 'male',
+        date_of_birth: p.date_of_birth || '',
+        height_cm: p.height_cm || 160,
+        marital_status: p.marital_status || 'never_married',
+        mother_tongue: p.mother_tongue || '',
+        about: p.about || '',
+        visibility: p.visibility || 'public',
+        photos_private: Boolean(p.photos_private),
+        show_income: p.show_income !== false,
+        loc_country: p.location?.country || 'India',
+        loc_state: p.location?.state || '',
+        loc_city: p.location?.city || '',
+        rel_religion: p.religion?.religion || '',
+        rel_community: p.religion?.community || '',
+        rel_sub_community: p.religion?.sub_community || '',
+        rel_gothram: p.religion?.gothram || '',
+        rel_star: p.religion?.star || '',
+        rel_manglik_status: p.religion?.manglik_status || '',
+        edu_highest_education: p.education?.highest_education || '',
+        edu_field_of_study: p.education?.field_of_study || '',
+        edu_institution: p.education?.institution || '',
+        occ_occupation: p.occupation?.occupation || '',
+        occ_employer: p.occupation?.employer || '',
+        occ_employment_type: p.occupation?.employment_type || '',
+        occ_income_min: p.occupation?.annual_income_min ?? null,
+        occ_income_max: p.occupation?.annual_income_max ?? null,
+        occ_currency: p.occupation?.currency || 'INR',
+        fam_family_type: p.family?.family_type || '',
+        fam_family_status: p.family?.family_status || '',
+        fam_father_occupation: p.family?.father_occupation || '',
+        fam_mother_occupation: p.family?.mother_occupation || '',
+        fam_brothers: p.family?.brothers ?? 0,
+        fam_sisters: p.family?.sisters ?? 0,
+        life_diet: p.lifestyle?.diet || '',
+        life_smoking: p.lifestyle?.smoking || '',
+        life_drinking: p.lifestyle?.drinking || '',
+        life_exercise: p.lifestyle?.exercise || '',
+        pref_min_age: p.preferences?.min_age ?? 21,
+        pref_max_age: p.preferences?.max_age ?? 40,
+        pref_min_height_cm: p.preferences?.min_height_cm ?? null,
+        pref_max_height_cm: p.preferences?.max_height_cm ?? null,
+        pref_min_income: p.preferences?.min_income ?? null,
+        pref_max_income: p.preferences?.max_income ?? null,
+        pref_religions: p.preferences?.religions || [],
+        pref_communities: p.preferences?.communities || [],
+        pref_mother_tongues: p.preferences?.mother_tongues || [],
+        pref_educations: p.preferences?.educations || [],
+        pref_occupations: p.preferences?.occupations || [],
+        pref_marital_statuses: p.preferences?.marital_statuses || [],
+        pref_states: p.preferences?.states || [],
+        pref_cities: p.preferences?.cities || [],
+        horoscope_notes: '',
+      })
+    }).catch(() => {})
+  }, [reset])
+
+  const STEP_FIELDS: (keyof ProfileFormValues)[][] = [
+    ['full_name', 'profile_for', 'gender', 'date_of_birth', 'height_cm', 'marital_status', 'mother_tongue', 'about', 'visibility'],
+    ['rel_religion', 'rel_community', 'rel_sub_community', 'rel_gothram', 'rel_star', 'rel_manglik_status'],
+    ['edu_highest_education', 'edu_field_of_study', 'edu_institution', 'occ_occupation', 'occ_employer', 'occ_employment_type', 'occ_income_min', 'occ_income_max', 'occ_currency'],
+    ['fam_family_type', 'fam_family_status', 'fam_father_occupation', 'fam_mother_occupation', 'fam_brothers', 'fam_sisters', 'loc_country', 'loc_state', 'loc_city'],
+    ['horoscope_notes'],
+    ['pref_min_age', 'pref_max_age', 'pref_min_height_cm', 'pref_max_height_cm', 'pref_min_income', 'pref_max_income', 'pref_religions', 'pref_communities', 'pref_mother_tongues', 'pref_educations', 'pref_occupations', 'pref_marital_statuses', 'pref_states', 'pref_cities'],
+    [],
+    [],
+  ]
+
+  const firstInvalidStep = (errs: Record<string, any>) => {
+    const keys = Object.keys(errs)
+    for (let i = 0; i < STEP_FIELDS.length; i++) {
+      if (STEP_FIELDS[i].some((f) => keys.includes(f as string))) return i
+    }
+    return null
+  }
+
+  const scrollToFirstError = () => {
+    requestAnimationFrame(() => {
+      const el = document.querySelector('[data-field-error="true"]') as HTMLElement | null
+      el?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      const input = el?.querySelector('input,select,textarea') as HTMLElement | null
+      input?.focus?.()
+    })
+  }
 
   const handlePhotos = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || [])
@@ -76,10 +177,18 @@ export default function CreateProfilePage() {
   }
 
   const next = async () => {
-    const ok = await trigger()
-    if (ok) setStep((s) => Math.min(s + 1, TOTAL_STEPS - 1))
+    const fields = STEP_FIELDS[step]
+    const ok = fields && fields.length > 0 ? await trigger(fields as any) : await trigger()
+    if (ok) {
+      setError(null)
+      setStep((s) => Math.min(s + 1, TOTAL_STEPS - 1))
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+      return
+    }
+    setError('Please fill the highlighted mandatory fields before continuing.')
+    scrollToFirstError()
   }
-  const prev = () => setStep((s) => Math.max(s - 1, 0))
+  const prev = () => { setError(null); setStep((s) => Math.max(s - 1, 0)) }
 
   const onSubmit = async (values: ProfileFormValues) => {
     setSubmitting(true)
@@ -150,33 +259,19 @@ export default function CreateProfilePage() {
           cities: values.pref_cities,
         },
       }
-      const profile = await createProfile(payload)
+      const profile = hasExistingProfile ? await updateProfile(payload) : await createProfile(payload)
       // upload photos
       for (const photo of photos) {
         try { await uploadPhoto(photo) } catch { /* ignore */ }
       }
-      setSuccess(profile.id)
       setSession({ userId: session.userId!, profileId: profile.id, profileComplete: profile.status === 'active' })
+      navigate('/dashboard', { replace: true })
+      return
     } catch (e) {
       setError((e as Error).message)
     } finally {
       setSubmitting(false)
     }
-  }
-
-  if (success) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-background px-4">
-        <div className="w-full max-w-md rounded-3xl border border-border/60 bg-card p-8 text-center shadow-lg">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-green-100 text-green-600">
-            <Check className="h-8 w-8" />
-          </div>
-          <h1 className="mt-4 font-serif text-2xl font-bold text-foreground">Profile created!</h1>
-          <p className="mt-2 text-muted-foreground">Your profile ID: <span className="font-mono font-semibold text-primary">{success}</span></p>
-          <Button className="mt-6 w-full" onClick={() => navigate('/dashboard')}>Go to Dashboard</Button>
-        </div>
-      </div>
-    )
   }
 
   const progress = ((step + 1) / TOTAL_STEPS) * 100
@@ -194,18 +289,49 @@ export default function CreateProfilePage() {
 
       <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
         {/* Progress */}
-        <div className="mb-6">
+        <div className="mb-5">
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <div>
+              <h1 className="font-serif text-xl font-bold text-foreground sm:text-2xl">{hasExistingProfile ? 'Complete your profile' : 'Create your profile'}</h1>
+              <p className="mt-0.5 text-sm text-muted-foreground">Fill details to get listed. Minimum: name, gender, DOB, marital status, city, state, caste, education.</p>
+            </div>
+            <div className="shrink-0 text-xs font-medium text-muted-foreground">{Math.round(progress)}%</div>
+          </div>
           <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
             <div className="h-full rounded-full bg-gradient-to-r from-primary to-secondary transition-all duration-500" style={{ width: `${progress}%` }} />
           </div>
-          <div className="mt-2 text-xs text-muted-foreground">{STEPS[step]}</div>
+          <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
+            {STEPS.map((label, i) => (
+              <button
+                key={label}
+                type="button"
+                onClick={() => { setError(null); setStep(i) }}
+                className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium transition ${
+                  i === step
+                    ? 'border-primary bg-primary/10 text-primary'
+                    : i < step
+                      ? 'border-green-200 bg-green-50 text-green-700'
+                      : 'border-border bg-white text-muted-foreground hover:border-primary/30 hover:text-foreground'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
         </div>
 
         {error && (
-          <div className="mb-4 rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">{error}</div>
+          <button type="button" onClick={scrollToFirstError} className="mb-4 w-full rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-left text-sm text-destructive">
+            {error} <span className="underline">Show field</span>
+          </button>
         )}
 
-        <form onSubmit={handleSubmit(onSubmit as any)} className="rounded-3xl border border-border/60 bg-card p-6 shadow-sm sm:p-8">
+        <form onSubmit={handleSubmit(onSubmit as any, (errs) => {
+          const targetStep = firstInvalidStep(errs as any)
+          if (targetStep !== null) setStep(targetStep)
+          setError('Please fill the highlighted mandatory fields before submitting.')
+          setTimeout(scrollToFirstError, 50)
+        })} className="rounded-3xl border border-border/60 bg-card p-6 shadow-sm sm:p-8">
           <AnimatePresence mode="wait">
             <motion.div
               key={step}
@@ -217,8 +343,7 @@ export default function CreateProfilePage() {
               {step === 0 && (
                 <div className="space-y-5">
                   <h2 className="font-serif text-2xl font-bold text-foreground">Basic Information</h2>
-                  <Field label="Full name" required><input {...register('full_name')} className={inputClass} placeholder="As per government ID" /></Field>
-                  {errors.full_name && <p className="text-xs text-destructive">{errors.full_name.message}</p>}
+                  <Field label="Full name" required error={errors.full_name?.message as string | undefined}><input {...register('full_name')} className={inputClass + (errors.full_name ? ' border-destructive focus:border-destructive focus:ring-destructive/20' : '')} placeholder="As per government ID" /></Field>
                   <div className="grid gap-4 sm:grid-cols-2">
                     <Field label="Profile for" required>
                       <select {...register('profile_for')} className={inputClass}>
@@ -229,17 +354,17 @@ export default function CreateProfilePage() {
                         <option value="relative">Relative</option>
                       </select>
                     </Field>
-                    <Field label="Gender" required>
-                      <select {...register('gender')} className={inputClass}>
+                    <Field label="Gender" required error={errors.gender?.message as string | undefined}>
+                      <select {...register('gender')} className={inputClass + (errors.gender ? ' border-destructive focus:border-destructive focus:ring-destructive/20' : '')}>
                         <option value="male">Male</option>
                         <option value="female">Female</option>
                       </select>
                     </Field>
                   </div>
                   <div className="grid gap-4 sm:grid-cols-2">
-                    <Field label="Date of birth" required><input {...register('date_of_birth')} type="date" className={inputClass} /></Field>
-                    <Field label="Height (feet)" required>
-                      <select {...register('height_cm')} className={inputClass}>
+                    <Field label="Date of birth" required error={errors.date_of_birth?.message as string | undefined}><input {...register('date_of_birth')} type="date" className={inputClass + (errors.date_of_birth ? ' border-destructive focus:border-destructive focus:ring-destructive/20' : '')} /></Field>
+                    <Field label="Height (feet)" required error={errors.height_cm?.message as string | undefined}>
+                      <select {...register('height_cm')} className={inputClass + (errors.height_cm ? ' border-destructive focus:border-destructive focus:ring-destructive/20' : '')}>
                         <option value="">Select height</option>
                         {heightOptions(watch('height_cm')).map((option) => (
                           <option key={option.value} value={option.value}>{option.label}</option>
@@ -247,17 +372,16 @@ export default function CreateProfilePage() {
                       </select>
                     </Field>
                   </div>
-                  {errors.date_of_birth && <p className="text-xs text-destructive">{errors.date_of_birth.message}</p>}
                   <div className="grid gap-4 sm:grid-cols-2">
-                    <Field label="Marital status" required>
-                      <select {...register('marital_status')} className={inputClass}>
+                    <Field label="Marital status" required error={errors.marital_status?.message as string | undefined}>
+                      <select {...register('marital_status')} className={inputClass + (errors.marital_status ? ' border-destructive focus:border-destructive focus:ring-destructive/20' : '')}>
                         <option value="never_married">Never Married</option>
                         <option value="divorced">Divorced</option>
                         <option value="widowed">Widowed</option>
                         <option value="awaiting_divorce">Awaiting Divorce</option>
                       </select>
                     </Field>
-                    <Field label="Mother tongue" required><input {...register('mother_tongue')} className={inputClass} placeholder="e.g. Telugu" /></Field>
+                    <Field label="Mother tongue" required error={errors.mother_tongue?.message as string | undefined}><input {...register('mother_tongue')} className={inputClass + (errors.mother_tongue ? ' border-destructive focus:border-destructive focus:ring-destructive/20' : '')} placeholder="e.g. Telugu" /></Field>
                   </div>
                   <Field label="About you"><textarea {...register('about')} className={inputClass + ' h-24 py-2'} placeholder="A short introduction..." /></Field>
                 </div>
@@ -350,9 +474,9 @@ export default function CreateProfilePage() {
                     <Field label="Sisters"><input {...register('fam_sisters')} type="number" min={0} className={inputClass} /></Field>
                   </div>
                   <div className="grid gap-4 sm:grid-cols-3">
-                    <Field label="Country"><input {...register('loc_country')} className={inputClass} /></Field>
-                    <Field label="State"><input {...register('loc_state')} className={inputClass} /></Field>
-                    <Field label="City"><input {...register('loc_city')} className={inputClass} /></Field>
+                    <Field label="Country" error={errors.loc_country?.message as string | undefined}><input {...register('loc_country')} className={inputClass + (errors.loc_country ? ' border-destructive focus:border-destructive focus:ring-destructive/20' : '')} /></Field>
+                    <Field label="State" required error={errors.loc_state?.message as string | undefined}><input {...register('loc_state')} className={inputClass + (errors.loc_state ? ' border-destructive focus:border-destructive focus:ring-destructive/20' : '')} placeholder="e.g. Telangana" /></Field>
+                    <Field label="City" required error={errors.loc_city?.message as string | undefined}><input {...register('loc_city')} className={inputClass + (errors.loc_city ? ' border-destructive focus:border-destructive focus:ring-destructive/20' : '')} placeholder="e.g. Hyderabad" /></Field>
                   </div>
                 </div>
               )}

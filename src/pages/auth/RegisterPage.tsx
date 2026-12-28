@@ -41,8 +41,8 @@ export default function RegisterPage() {
         mobileNumber: values.mobileNumber,
         password: values.password,
       })
-      setSession({ userId: result.userId, profileId: result.profileId, profileComplete: result.profileComplete })
-      navigate('/create-profile')
+      setSession({ userId: result.userId, profileId: result.profileId, profileComplete: result.profileComplete, role: result.role })
+      navigate('/dashboard')
     } catch (e) {
       setError((e as Error).message)
     }

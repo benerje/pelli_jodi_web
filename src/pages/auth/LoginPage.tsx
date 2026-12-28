@@ -30,7 +30,7 @@ export default function LoginPage() {
     setError(null)
     try {
       const result = await login(values.identifier, values.password)
-      setSession({ userId: result.userId, profileId: result.profileId, profileComplete: result.profileComplete })
+      setSession({ userId: result.userId, profileId: result.profileId, profileComplete: result.profileComplete, role: result.role })
       navigate('/dashboard')
     } catch (e) {
       setError((e as Error).message)

@@ -29,3 +29,8 @@ export async function respondInterest(interestId: string, action: 'accept' | 'de
   const res = await apiClient.patch(`/interests/${interestId}/`, { action })
   return res.data.data
 }
+
+export async function withdrawInterestByProfile(profileId: string): Promise<any> {
+  const res = await apiClient.post('/interests/withdraw/', { profile_id: profileId })
+  return res.data.data
+}

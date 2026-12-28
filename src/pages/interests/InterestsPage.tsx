@@ -1,24 +1,32 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { getReceivedInterests, getSentInterests, respondInterest } from '@/services/api/interests'
-import { Heart, CheckCircle2, XCircle } from 'lucide-react'
+import { getShortlists, toggleShortlist } from '@/services/api/shortlists'
+import { Heart, CheckCircle2, XCircle, Bookmark } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
 
 export default function InterestsPage() {
   const qc = useQueryClient()
-  const [tab, setTab] = useState('received')
+  const [tab, setTab] = useState<'received' | 'sent' | 'shortlisted'>('received')
 
   const { data: received } = useQuery({ queryKey: ['interests', 'received'], queryFn: () => getReceivedInterests() })
   const { data: sent } = useQuery({ queryKey: ['interests', 'sent'], queryFn: () => getSentInterests() })
+  const { data: shortlistedData } = useQuery({ queryKey: ['shortlists'], queryFn: () => getShortlists() })
 
   const respond = useMutation({
-    mutationFn: ({ id, action }: { id: string; action: 'accept' | 'decline' }) => respondInterest(id, action as any),
+    mutationFn: ({ id, action }: { id: string; action: 'accept' | 'decline' | 'withdraw' }) => respondInterest(id, action as any),
     onSuccess: () => { qc.invalidateQueries({ queryKey: ['interests'] }) },
+  })
+  const removeShortlist = useMutation({
+    mutationFn: (profileId: string) => toggleShortlist(profileId),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['shortlists'] }); qc.invalidateQueries({ queryKey: ['recommended'] }); qc.invalidateQueries({ queryKey: ['discover'] }) },
   })
 
   const receivedItems = received?.data ?? []
   const sentItems = sent?.data ?? []
+  const shortlistedItems = shortlistedData?.data ?? []
 
   return (
     <div className="p-4 sm:p-6 lg:p-8">
@@ -27,7 +35,7 @@ export default function InterestsPage() {
         <p className="mt-1 text-muted-foreground">Manage your sent and received interests</p>
       </div>
 
-      <div className="mb-6 flex gap-2">
+      <div className="mb-6 flex flex-wrap gap-2">
         <button
           onClick={() => setTab('received')}
           className={`rounded-full px-5 py-2 text-sm font-medium transition ${tab === 'received' ? 'bg-primary text-white' : 'bg-muted text-muted-foreground hover:text-foreground'}`}
@@ -39,6 +47,12 @@ export default function InterestsPage() {
           className={`rounded-full px-5 py-2 text-sm font-medium transition ${tab === 'sent' ? 'bg-primary text-white' : 'bg-muted text-muted-foreground hover:text-foreground'}`}
         >
           Sent ({sentItems.length})
+        </button>
+        <button
+          onClick={() => setTab('shortlisted')}
+          className={`rounded-full px-5 py-2 text-sm font-medium transition ${tab === 'shortlisted' ? 'bg-primary text-white' : 'bg-muted text-muted-foreground hover:text-foreground'}`}
+        >
+          Shortlisted ({shortlistedItems.length})
         </button>
       </div>
 
@@ -94,6 +108,38 @@ export default function InterestsPage() {
                 )}
               </div>
             ))
+          )}
+        </div>
+      )}
+
+      {tab === 'shortlisted' && (
+        <div className="space-y-3">
+          {shortlistedItems.length === 0 ? (
+            <div className="rounded-3xl border border-border/60 bg-white p-12 text-center">
+              <Bookmark className="mx-auto h-10 w-10 text-muted-foreground" />
+              <p className="mt-3 text-muted-foreground">No shortlisted profiles yet.</p>
+            </div>
+          ) : (
+            shortlistedItems.map((it: any) => {
+              const profile = it.profile || it
+              const profileId = profile.id || it.profile_id
+              return (
+                <div key={it.id || profileId} className="flex items-center justify-between gap-4 rounded-2xl border border-border/60 bg-white p-4 shadow-sm">
+                  <div className="min-w-0">
+                    <Link to={profileId ? `/profiles/${profileId}` : '#'} className="font-medium text-foreground hover:text-primary">
+                      {profile.full_name || 'Profile'}
+                    </Link>
+                    <div className="text-xs text-muted-foreground">
+                      {[profile.age ? `${profile.age} yrs` : null, profile.city || profile.location?.city, profile.occupation?.occupation || profile.occupation].filter(Boolean).join(' · ') || 'Saved profile'}
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    {profileId ? <Button asChild size="sm" variant="outline"><Link to={`/profiles/${profileId}`}>View</Link></Button> : null}
+                    {profileId ? <Button size="sm" variant="ghost" onClick={() => removeShortlist.mutate(profileId)}>Remove</Button> : null}
+                  </div>
+                </div>
+              )
+            })
           )}
         </div>
       )}
