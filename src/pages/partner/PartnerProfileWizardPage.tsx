@@ -118,10 +118,32 @@ const FAMILY_STATUS_OPTIONS = [
 
 const RELIGION_SUGGESTIONS = ['Hindu', 'Muslim', 'Christian', 'Sikh', 'Jain', 'Buddhist', 'Parsi', 'Jewish', 'Spiritual', 'Other']
 const LANGUAGE_SUGGESTIONS = [
-  'Telugu', 'Hindi', 'English', 'Tamil', 'Kannada', 'Malayalam', 'Marathi', 'Gujarati', 'Bengali', 'Odia', 'Punjabi', 'Urdu',
+  'Telugu', 'Hindi', 'English', 'Tamil', 'Kannada', 'Malayalam', 'Marathi', 'Gujarati', 'Bengali', 'Odia', 'Punjabi', 'Urdu', 'Other',
+]
+const COMMUNITY_SUGGESTIONS = [
+  'Kamma', 'Reddy', 'Kapu', 'Brahmin', 'Vysya', 'Arya Vysya', 'Velama', 'Raju', 'Padmasali', 'Goud',
+  'Yadav', 'Balija', 'Naidu', 'Banjara', 'Mala', 'Madiga', 'Telaga', 'Ontari', 'Kshatriya',
+  'Nair', 'Ezhava', 'Vokkaliga', 'Lingayat', 'Mudaliar', 'Pillai', 'Chettiar', 'Gounder', 'Vanniyar', 'Nadar', 'Thevar',
+  'Maratha', 'Patel', 'Agarwal', 'Bania', 'Kayastha', 'Rajput', 'Jat', 'Khatri', 'Arora',
+  'Sunni', 'Shia', 'Syrian Christian', 'Roman Catholic', 'Protestant', 'Other',
 ]
 const RAASI_SUGGESTIONS = ['Mesha', 'Vrishabha', 'Mithuna', 'Karka', 'Simha', 'Kanya', 'Tula', 'Vrischika', 'Dhanu', 'Makara', 'Kumbha', 'Meena']
 const STAR_SUGGESTIONS = ['Ashwini', 'Bharani', 'Krittika', 'Rohini', 'Mrigashira', 'Ardra', 'Punarvasu', 'Pushya', 'Ashlesha', 'Magha', 'Purva Phalguni', 'Uttara Phalguni', 'Hasta', 'Chitra', 'Swati', 'Vishakha', 'Anuradha', 'Jyeshtha', 'Mula', 'Purva Ashadha', 'Uttara Ashadha', 'Shravana', 'Dhanishta', 'Shatabhisha', 'Purva Bhadrapada', 'Uttara Bhadrapada', 'Revati']
+const EDUCATION_SUGGESTIONS = [
+  'High School / SSC', 'Intermediate / 12th', 'Diploma',
+  'B.Tech', 'B.E', 'B.Sc', 'B.Com', 'B.A', 'BBA', 'BCA', 'B.Arch', 'B.Pharm',
+  'MBBS', 'BDS', 'BAMS', 'BHMS', 'LLB',
+  'M.Tech', 'M.E', 'M.Sc', 'M.Com', 'M.A', 'MBA', 'MCA', 'M.Arch', 'M.Pharm',
+  'MD', 'MS', 'MDS', 'LLM',
+  'CA', 'CS', 'ICWA / CMA', 'Ph.D', 'Other',
+]
+
+function withCurrentOption(options: readonly string[], current?: string | null): string[] {
+  const trimmed = (current ?? '').trim()
+  if (!trimmed) return [...options]
+  if (options.some((opt) => opt.toLowerCase() === trimmed.toLowerCase())) return [...options]
+  return [trimmed, ...options]
+}
 
 export type ProfileFormValues = {
   full_name: string
@@ -291,6 +313,57 @@ const BIODATA_FIELD_MAP: Record<string, keyof ProfileFormValues> = {
   sisters: 'fam_sisters',
   horoscope_notes: 'horoscope_notes',
 }
+
+const BIODATA_FIELD_LABELS: Record<keyof ProfileFormValues, string> = {
+  full_name: 'Full name',
+  date_of_birth: 'Date of birth',
+  height_cm: 'Height',
+  gender: 'Gender',
+  marital_status: 'Marital status',
+  mother_tongue: 'Mother tongue',
+  about: 'About',
+  contact_number: 'Contact number',
+  loc_country: 'Country',
+  loc_state: 'State',
+  loc_city: 'City',
+  family_location: 'Family location',
+  rel_religion: 'Religion',
+  rel_community: 'Community / Caste',
+  rel_sub_community: 'Sub-community',
+  rel_gothram: 'Gothram',
+  rel_raasi: 'Raasi',
+  rel_star: 'Star / Nakshatram',
+  rel_manglik_status: 'Manglik status',
+  edu_highest_education: 'Highest education',
+  occ_occupation: 'Occupation',
+  occ_employer: 'Employer / Company',
+  occ_income_min: 'Annual income (min)',
+  occ_income_max: 'Annual income (max)',
+  fam_family_type: 'Family type',
+  fam_father_occupation: "Father's occupation",
+  fam_mother_occupation: "Mother's occupation",
+  fam_brothers: 'Brothers',
+  fam_sisters: 'Sisters',
+  horoscope_notes: 'Horoscope notes',
+} as Record<keyof ProfileFormValues, string>
+
+type ImportedFieldEntry = {
+  field: keyof ProfileFormValues
+  label: string
+  value: string
+}
+
+const REQUIRED_PUBLISH_KEYS: (keyof ProfileFormValues)[] = [
+  'full_name',
+  'gender',
+  'date_of_birth',
+  'height_cm',
+  'marital_status',
+  'loc_city',
+  'loc_state',
+  'rel_religion',
+  'edu_highest_education',
+]
 
 function normalizeImportedValue(key: keyof ProfileFormValues, value: unknown): string | null {
   if (value == null) return null
@@ -725,11 +798,13 @@ export default function PartnerProfileWizardPage() {
   const [savedAt, setSavedAt] = useState<string | null>(null)
   const [autosaveError, setAutosaveError] = useState<string | null>(null)
   const [unsaved, setUnsaved] = useState(false)
-  const [importOpen, setImportOpen] = useState(false)
   const [importText, setImportText] = useState('')
   const [importImage, setImportImage] = useState<File | null>(null)
   const [importing, setImporting] = useState(false)
   const [importMessage, setImportMessage] = useState<string | null>(null)
+  const [importedFields, setImportedFields] = useState<ImportedFieldEntry[]>([])
+  const [importDetailsOpen, setImportDetailsOpen] = useState(false)
+  const [popupRequiredFields, setPopupRequiredFields] = useState<(keyof ProfileFormValues)[]>([])
 
   const busyRef = useRef(false)
   const loadedIdRef = useRef<string | null>(null)
@@ -946,8 +1021,8 @@ export default function PartnerProfileWizardPage() {
   )
 
   // --------------------------------------------------------------------------- biodata import
-  const applyImportedFields = (raw: Record<string, unknown>) => {
-    let applied = 0
+  const applyImportedFields = (raw: Record<string, unknown>): ImportedFieldEntry[] => {
+    const entries: ImportedFieldEntry[] = []
     for (const [sourceKey, value] of Object.entries(raw)) {
       const field = BIODATA_FIELD_MAP[sourceKey]
       if (!field) continue
@@ -965,9 +1040,209 @@ export default function PartnerProfileWizardPage() {
 
       setValue(field, normalized as never, { shouldDirty: true, shouldValidate: false })
       clearError(field)
-      applied += 1
+      entries.push({
+        field,
+        label: BIODATA_FIELD_LABELS[field] || sourceKey.replace(/_/g, ' '),
+        value: normalized,
+      })
     }
-    return applied
+    return entries
+  }
+
+  const updateImportedField = (field: keyof ProfileFormValues, nextValue: string) => {
+    setValue(field, nextValue as never, { shouldDirty: true, shouldValidate: false })
+    clearError(field)
+    setImportedFields((prev) =>
+      prev.map((item) => (item.field === field ? { ...item, value: nextValue } : item))
+    )
+  }
+
+  const renderPopupFieldInput = (field: keyof ProfileFormValues, value: string, onChange: (val: string) => void) => {
+    const id = `biodata-modal-${field}`
+    if (field === 'gender') {
+      return (
+        <select id={id} value={value} onChange={(e) => onChange(e.target.value)} className={selectClass}>
+          <option value="">Select gender</option>
+          <option value="female">Female</option>
+          <option value="male">Male</option>
+        </select>
+      )
+    }
+    if (field === 'marital_status') {
+      return (
+        <select id={id} value={value} onChange={(e) => onChange(e.target.value)} className={selectClass}>
+          <option value="">Select marital status</option>
+          {Object.entries(MARITAL_STATUS_LABELS).map(([k, lbl]) => (
+            <option key={k} value={k}>
+              {lbl}
+            </option>
+          ))}
+        </select>
+      )
+    }
+    if (field === 'rel_manglik_status') {
+      return (
+        <select id={id} value={value} onChange={(e) => onChange(e.target.value)} className={selectClass}>
+          <option value="">Select manglik status</option>
+          {Object.entries(MANGLIK_LABELS).map(([k, lbl]) => (
+            <option key={k} value={k}>
+              {lbl}
+            </option>
+          ))}
+        </select>
+      )
+    }
+    if (field === 'date_of_birth') {
+      return <input id={id} type="date" value={value} onChange={(e) => onChange(e.target.value)} className={inputClass} />
+    }
+    if (field === 'about' || field === 'horoscope_notes') {
+      return (
+        <textarea
+          id={id}
+          rows={3}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          className={cn(textareaClass, 'min-h-[84px]')}
+        />
+      )
+    }
+    if (field === 'height_cm') {
+      return (
+        <select id={id} value={value} onChange={(e) => onChange(e.target.value)} className={selectClass}>
+          <option value="">Select height</option>
+          {heightOptions(value).map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+      )
+    }
+    if (field === 'rel_religion') {
+      return (
+        <select id={id} value={value} onChange={(e) => onChange(e.target.value)} className={selectClass}>
+          <option value="">Select religion</option>
+          {withCurrentOption(RELIGION_SUGGESTIONS, value).map((opt) => (
+            <option key={opt} value={opt}>
+              {opt}
+            </option>
+          ))}
+        </select>
+      )
+    }
+    if (field === 'mother_tongue') {
+      return (
+        <select id={id} value={value} onChange={(e) => onChange(e.target.value)} className={selectClass}>
+          <option value="">Select mother tongue</option>
+          {withCurrentOption(LANGUAGE_SUGGESTIONS, value).map((opt) => (
+            <option key={opt} value={opt}>
+              {opt}
+            </option>
+          ))}
+        </select>
+      )
+    }
+    if (field === 'rel_community') {
+      return (
+        <select id={id} value={value} onChange={(e) => onChange(e.target.value)} className={selectClass}>
+          <option value="">Select community</option>
+          {withCurrentOption(COMMUNITY_SUGGESTIONS, value).map((opt) => (
+            <option key={opt} value={opt}>
+              {opt}
+            </option>
+          ))}
+        </select>
+      )
+    }
+    if (field === 'rel_raasi') {
+      return (
+        <select id={id} value={value} onChange={(e) => onChange(e.target.value)} className={selectClass}>
+          <option value="">Select raasi</option>
+          {withCurrentOption(RAASI_SUGGESTIONS, value).map((opt) => (
+            <option key={opt} value={opt}>
+              {opt}
+            </option>
+          ))}
+        </select>
+      )
+    }
+    if (field === 'rel_star') {
+      return (
+        <select id={id} value={value} onChange={(e) => onChange(e.target.value)} className={selectClass}>
+          <option value="">Select star</option>
+          {withCurrentOption(STAR_SUGGESTIONS, value).map((opt) => (
+            <option key={opt} value={opt}>
+              {opt}
+            </option>
+          ))}
+        </select>
+      )
+    }
+    if (field === 'edu_highest_education') {
+      return (
+        <select id={id} value={value} onChange={(e) => onChange(e.target.value)} className={selectClass}>
+          <option value="">Select highest education</option>
+          {withCurrentOption(EDUCATION_SUGGESTIONS, value).map((opt) => (
+            <option key={opt} value={opt}>
+              {opt}
+            </option>
+          ))}
+        </select>
+      )
+    }
+    if (
+      field === 'occ_income_min' ||
+      field === 'occ_income_max' ||
+      field === 'fam_brothers' ||
+      field === 'fam_sisters'
+    ) {
+      return (
+        <input
+          id={id}
+          type="number"
+          inputMode="numeric"
+          min={0}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          className={inputClass}
+        />
+      )
+    }
+    return <input id={id} type="text" value={value} onChange={(e) => onChange(e.target.value)} className={inputClass} />
+  }
+
+  const openImportDetailsModal = (entries: ImportedFieldEntry[] = importedFields) => {
+    const importedKeySet = new Set(entries.map((item) => item.field))
+    const current = getValues()
+    const missingKeys = REQUIRED_PUBLISH_KEYS.filter((key) => !importedKeySet.has(key)).filter((key) => {
+      const v = (current[key] as string | undefined)?.trim?.() ?? ''
+      if (key === 'date_of_birth') {
+        const age = calculateAge(v)
+        return !v || age == null || age < 18
+      }
+      if (key === 'gender') return v !== 'male' && v !== 'female'
+      return !v
+    })
+    setPopupRequiredFields(missingKeys)
+    setImportDetailsOpen(true)
+  }
+
+  const handlePublishFromPopup = () => {
+    const currentValues = getValues()
+    const validationErrors = validateProfile(currentValues)
+    if (Object.keys(validationErrors).length) {
+      const firstKey = Object.keys(validationErrors)[0]
+      setErrors(validationErrors)
+      toast.error(validationErrors[firstKey])
+      return
+    }
+    const missing = missingForPublish(currentValues)
+    if (missing.length) {
+      toast.error(`Please fill before publishing: ${missing.map((item) => item.label).join(', ')}.`)
+      return
+    }
+    setImportDetailsOpen(false)
+    void handlePublish()
   }
 
   const handleImportBiodata = async () => {
@@ -1000,13 +1275,16 @@ export default function PartnerProfileWizardPage() {
         if (!extractedText) {
           const message = 'No text was detected in the photo. Try a clearer image or paste the biodata text.'
           setImportMessage(message)
+          setImportedFields([])
           toast.info(message)
           return
         }
       }
 
       const result = await importPartnerBiodata({ text: extractedText })
-      const applied = applyImportedFields((result.fields || {}) as Record<string, unknown>)
+      const entries = applyImportedFields((result.fields || {}) as Record<string, unknown>)
+      const applied = entries.length
+      setImportedFields(entries)
       const message =
         applied > 0
           ? `Filled ${applied} field${applied === 1 ? '' : 's'} from the biodata. Please review before saving.`
@@ -1015,8 +1293,8 @@ export default function PartnerProfileWizardPage() {
       // Clear noisy input after extraction.
       setImportText('')
       setImportImage(null)
-      setImportOpen(false)
       if (applied > 0) {
+        openImportDetailsModal(entries)
         toast.success(`Imported ${applied} field${applied === 1 ? '' : 's'} from biodata.`)
       } else {
         toast.info(message)
@@ -1024,6 +1302,7 @@ export default function PartnerProfileWizardPage() {
     } catch (err) {
       const message = errorMessage(err, 'Could not extract biodata details.')
       setImportMessage(message)
+      setImportedFields([])
       toast.error(message)
     } finally {
       setImporting(false)
@@ -1516,18 +1795,84 @@ export default function PartnerProfileWizardPage() {
           </div>
         </div>
 
-        {/* Import from biodata */}
-        <div className="mt-6">
-          <button
-            type="button"
-            onClick={() => setImportOpen(true)}
-            className="inline-flex items-center gap-2 rounded-full border border-border/70 bg-white px-4 py-2 text-sm font-medium text-foreground/80 shadow-sm transition hover:border-primary/30 hover:text-foreground"
-          >
-            <Sparkles className="h-4 w-4 text-primary" />
-            <span>Import from biodata</span>
-          </button>
+        {/* Import from biodata (inline) */}
+        <div className="mt-5">
+          <div className="rounded-[20px] border border-border/70 bg-white shadow-sm transition focus-within:border-primary/35 focus-within:ring-4 focus-within:ring-primary/5">
+            {importImage ? (
+              <div className="px-3 pt-2.5">
+                <div className="inline-flex items-center gap-2 rounded-xl border border-border/70 bg-muted/30 px-2.5 py-1 text-xs text-foreground">
+                  <ImagePlus className="h-3.5 w-3.5 text-primary" />
+                  <span className="max-w-[260px] truncate">{importImage.name}</span>
+                  <button
+                    type="button"
+                    onClick={() => setImportImage(null)}
+                    className="rounded-full p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+                    aria-label="Remove image"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </div>
+            ) : null}
+
+            <textarea
+              id="biodata-text"
+              value={importText}
+              onChange={(e) => setImportText(e.target.value)}
+              rows={2}
+              className="max-h-[180px] min-h-[64px] w-full resize-y bg-transparent px-4 py-2.5 text-sm text-foreground outline-none placeholder:text-muted-foreground/80"
+              placeholder="Paste biodata text or upload a photo to auto-fill details…"
+            />
+
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/50 px-2.5 py-1.5">
+              <div className="flex items-center gap-1.5">
+                <label
+                  className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-2.5 text-xs font-medium text-muted-foreground transition hover:bg-muted hover:text-foreground"
+                  title="Upload biodata photo"
+                >
+                  <ImagePlus className="h-4 w-4 text-primary" />
+                  <span>Upload photo</span>
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/jpg,image/png,image/webp,image/bmp,image/tiff,.jpg,.jpeg,.png,.webp,.bmp,.tiff"
+                    className="hidden"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0] ?? null
+                      setImportImage(file)
+                      e.target.value = ''
+                    }}
+                  />
+                </label>
+                <span className="hidden items-center gap-1 text-[11px] text-muted-foreground sm:inline-flex">
+                  <Sparkles className="h-3 w-3 text-primary/70" /> Import from biodata
+                </span>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleImportBiodata}
+                disabled={importing || (!importText.trim() && !importImage)}
+                className="inline-flex h-8 items-center gap-1.5 rounded-full bg-primary px-3.5 text-xs font-semibold text-primary-foreground transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-45"
+              >
+                {importing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <ArrowRight className="h-3.5 w-3.5" />}
+                {importing ? 'Extracting…' : 'Extract'}
+              </button>
+            </div>
+          </div>
+
           {importMessage ? (
-            <p className="mt-2 px-1 text-xs leading-relaxed text-muted-foreground">{importMessage}</p>
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-2 px-1">
+              <p className="text-xs leading-relaxed text-muted-foreground">{importMessage}</p>
+              {importedFields.length > 0 ? (
+                <button
+                  type="button"
+                  onClick={() => openImportDetailsModal()}
+                  className="inline-flex items-center gap-1 rounded-full border border-primary/25 bg-primary/5 px-3 py-1 text-xs font-semibold text-primary transition hover:bg-primary hover:text-white"
+                >
+                  <Eye className="h-3.5 w-3.5" /> View / edit details ({importedFields.length})
+                </button>
+              ) : null}
+            </div>
           ) : null}
         </div>
 
@@ -1738,7 +2083,12 @@ export default function PartnerProfileWizardPage() {
                 </div>
                 <div className="grid gap-4 sm:grid-cols-2">
                   <Field label="Highest education" htmlFor="pf-edu_highest_education" required error={errors.edu_highest_education}>
-                    <input id="pf-edu_highest_education" type="text" {...reg('edu_highest_education')} className={inputClass} placeholder="e.g. B.Tech, MBA, M.Sc" maxLength={96} />
+                    <select id="pf-edu_highest_education" {...reg('edu_highest_education')} className={selectClass}>
+                      <option value="">Select highest education</option>
+                      {withCurrentOption(EDUCATION_SUGGESTIONS, values.edu_highest_education).map((opt) => (
+                        <option key={opt} value={opt}>{opt}</option>
+                      ))}
+                    </select>
                   </Field>
                   <Field label="Field of study" htmlFor="pf-edu_field_of_study" error={errors.edu_field_of_study}>
                     <input id="pf-edu_field_of_study" type="text" {...reg('edu_field_of_study')} className={inputClass} placeholder="e.g. Computer Science" maxLength={96} />
@@ -1854,37 +2204,49 @@ export default function PartnerProfileWizardPage() {
           {/* STEP 3 — COMMUNITY & HOROSCOPE */}
           {step === 3 ? (
             <div className="space-y-6">
-              <datalist id="pf-religion-list">
-                {RELIGION_SUGGESTIONS.map((item) => <option key={item} value={item} />)}
-              </datalist>
-              <datalist id="pf-language-list">
-                {LANGUAGE_SUGGESTIONS.map((item) => <option key={item} value={item} />)}
-              </datalist>
-              <datalist id="pf-raasi-list">
-                {RAASI_SUGGESTIONS.map((item) => <option key={item} value={item} />)}
-              </datalist>
-              <datalist id="pf-star-list">
-                {STAR_SUGGESTIONS.map((item) => <option key={item} value={item} />)}
-              </datalist>
-
               <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="Religion" htmlFor="pf-rel_religion" required error={errors.rel_religion} hint="Start typing or choose from suggestions.">
-                  <input id="pf-rel_religion" type="text" list="pf-religion-list" {...reg('rel_religion')} className={inputClass} placeholder="e.g. Hindu" maxLength={64} autoComplete="off" />
+                <Field label="Religion" htmlFor="pf-rel_religion" required error={errors.rel_religion}>
+                  <select id="pf-rel_religion" {...reg('rel_religion')} className={selectClass}>
+                    <option value="">Select religion</option>
+                    {withCurrentOption(RELIGION_SUGGESTIONS, values.rel_religion).map((item) => (
+                      <option key={item} value={item}>{item}</option>
+                    ))}
+                  </select>
                 </Field>
                 <Field label="Mother tongue" htmlFor="pf-mother_tongue" error={errors.mother_tongue}>
-                  <input id="pf-mother_tongue" type="text" list="pf-language-list" {...reg('mother_tongue')} className={inputClass} placeholder="e.g. Telugu" maxLength={64} autoComplete="off" />
+                  <select id="pf-mother_tongue" {...reg('mother_tongue')} className={selectClass}>
+                    <option value="">Select mother tongue</option>
+                    {withCurrentOption(LANGUAGE_SUGGESTIONS, values.mother_tongue).map((item) => (
+                      <option key={item} value={item}>{item}</option>
+                    ))}
+                  </select>
                 </Field>
                 <Field label="Caste / Community" htmlFor="pf-rel_community" error={errors.rel_community}>
-                  <input id="pf-rel_community" type="text" {...reg('rel_community')} className={inputClass} placeholder="e.g. Kamma, Reddy, Iyer" maxLength={80} autoComplete="off" />
+                  <select id="pf-rel_community" {...reg('rel_community')} className={selectClass}>
+                    <option value="">Select community</option>
+                    {withCurrentOption(COMMUNITY_SUGGESTIONS, values.rel_community).map((item) => (
+                      <option key={item} value={item}>{item}</option>
+                    ))}
+                  </select>
                 </Field>
                 <Field label="Sub-caste" htmlFor="pf-rel_sub_community" error={errors.rel_sub_community}>
                   <input id="pf-rel_sub_community" type="text" {...reg('rel_sub_community')} className={inputClass} placeholder="Optional" maxLength={80} autoComplete="off" />
                 </Field>
                 <Field label="Raasi (Moon sign)" htmlFor="pf-rel_raasi" error={errors.rel_raasi}>
-                  <input id="pf-rel_raasi" type="text" list="pf-raasi-list" {...reg('rel_raasi')} className={inputClass} placeholder="e.g. Simha" maxLength={40} autoComplete="off" />
+                  <select id="pf-rel_raasi" {...reg('rel_raasi')} className={selectClass}>
+                    <option value="">Select raasi</option>
+                    {withCurrentOption(RAASI_SUGGESTIONS, values.rel_raasi).map((item) => (
+                      <option key={item} value={item}>{item}</option>
+                    ))}
+                  </select>
                 </Field>
                 <Field label="Nakshatram (Star)" htmlFor="pf-rel_star" error={errors.rel_star}>
-                  <input id="pf-rel_star" type="text" list="pf-star-list" {...reg('rel_star')} className={inputClass} placeholder="e.g. Rohini" maxLength={40} autoComplete="off" />
+                  <select id="pf-rel_star" {...reg('rel_star')} className={selectClass}>
+                    <option value="">Select star</option>
+                    {withCurrentOption(STAR_SUGGESTIONS, values.rel_star).map((item) => (
+                      <option key={item} value={item}>{item}</option>
+                    ))}
+                  </select>
                 </Field>
                 <Field label="Gothram" htmlFor="pf-rel_gothram" error={errors.rel_gothram}>
                   <input id="pf-rel_gothram" type="text" {...reg('rel_gothram')} className={inputClass} placeholder="Optional" maxLength={64} autoComplete="off" />
@@ -2272,67 +2634,114 @@ export default function PartnerProfileWizardPage() {
         </aside>
       </div>
 
-      {/* Preview modal */}
+      {/* Prefilled biodata details modal (auto-opens after import) */}
       <Modal
-        open={importOpen}
-        onOpenChange={setImportOpen}
-        title="Import from biodata"
-        description="Paste biodata text or upload a photo. We'll extract details for you."
-        size="md"
-      >
-        <div className="rounded-[22px] border border-border/70 bg-white shadow-sm transition focus-within:border-primary/30 focus-within:ring-4 focus-within:ring-primary/5">
-          {importImage ? (
-            <div className="px-3 pt-3">
-              <div className="inline-flex items-center gap-2 rounded-xl border border-border/70 bg-muted/30 px-2.5 py-1.5 text-xs text-foreground">
-                <ImagePlus className="h-3.5 w-3.5 text-primary" />
-                <span className="max-w-[220px] truncate">{importImage.name}</span>
-                <button
-                  type="button"
-                  onClick={() => setImportImage(null)}
-                  className="rounded-full p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground"
-                  aria-label="Remove image"
-                >
-                  <X className="h-3.5 w-3.5" />
-                </button>
-              </div>
-            </div>
-          ) : null}
-
-          <textarea
-            id="biodata-text"
-            value={importText}
-            onChange={(e) => setImportText(e.target.value)}
-            className="max-h-[260px] min-h-[120px] w-full resize-none bg-transparent px-4 py-3 text-sm text-foreground outline-none placeholder:text-muted-foreground/80"
-            placeholder="Paste biodata text, or upload a photo..."
-          />
-
-          <div className="flex items-center justify-between gap-3 border-t border-border/50 px-2 py-2">
-            <label className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-foreground" title="Upload biodata photo">
-              <ImagePlus className="h-5 w-5" />
-              <input
-                type="file"
-                accept="image/jpeg,image/jpg,image/png,image/webp,image/bmp,image/tiff,.jpg,.jpeg,.png,.webp,.bmp,.tiff"
-                className="hidden"
-                onChange={(e) => {
-                  const file = e.target.files?.[0] ?? null
-                  setImportImage(file)
-                  e.target.value = ''
-                }}
-              />
-            </label>
-
-            <button
+        open={importDetailsOpen}
+        onOpenChange={setImportDetailsOpen}
+        title="Review & edit extracted details"
+        description={`${importedFields.length} field${importedFields.length === 1 ? '' : 's'} prefilled from biodata. Edit anything below, then publish or continue editing the full form.`}
+        size="xl"
+        footer={
+          <>
+            <Button
               type="button"
-              onClick={handleImportBiodata}
-              disabled={importing || (!importText.trim() && !importImage)}
-              className="inline-flex h-9 items-center gap-2 rounded-full bg-primary px-4 text-sm font-medium text-primary-foreground transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-45"
+              variant="outline"
+              className="border-border text-foreground"
+              onClick={() => setImportDetailsOpen(false)}
+              disabled={busy}
             >
-              {importing ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowRight className="h-4 w-4" />}
-              {importing ? 'Extracting…' : 'Extract'}
-            </button>
-          </div>
-        </div>
-        {importMessage ? <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{importMessage}</p> : null}
+              Continue editing
+            </Button>
+            <Button type="button" onClick={handlePublishFromPopup} disabled={busy}>
+              {action === 'publish' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+              Publish Profile
+            </Button>
+          </>
+        }
+      >
+        {(() => {
+          const extraRequiredKeys = popupRequiredFields
+          const missingList = missingForPublish(values)
+
+          return (
+            <div className="space-y-5">
+              {missingList.length === 0 ? (
+                <div className="flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50/70 px-3.5 py-2.5 text-xs font-medium text-emerald-800">
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+                  All required details are filled — ready to publish!
+                </div>
+              ) : (
+                <div className="flex items-start gap-2 rounded-2xl border border-amber-200 bg-amber-50/70 px-3.5 py-2.5 text-xs text-amber-900">
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+                  <span>
+                    Still needed to publish:{' '}
+                    <span className="font-semibold">{missingList.map((m) => m.label).join(', ')}</span>.
+                  </span>
+                </div>
+              )}
+
+              {extraRequiredKeys.length > 0 ? (
+                <section>
+                  <h3 className="mb-2.5 text-xs font-bold uppercase tracking-wide text-amber-800">
+                    Required to publish
+                  </h3>
+                  <div className="grid gap-3 rounded-2xl border border-amber-200/70 bg-amber-50/35 p-3.5 sm:grid-cols-2">
+                    {extraRequiredKeys.map((field) => {
+                      const val = (values[field] as string | undefined) ?? ''
+                      return (
+                        <div key={field}>
+                          <label
+                            htmlFor={`biodata-modal-${field}`}
+                            className="mb-1 block text-xs font-semibold text-foreground"
+                          >
+                            {BIODATA_FIELD_LABELS[field]} <span className="text-destructive">*</span>
+                          </label>
+                          {renderPopupFieldInput(field, val, (next) => {
+                            setValue(field, next as never, { shouldDirty: true, shouldValidate: false })
+                            clearError(field)
+                          })}
+                        </div>
+                      )
+                    })}
+                  </div>
+                </section>
+              ) : null}
+
+              <section>
+                <h3 className="mb-2.5 text-xs font-bold uppercase tracking-wide text-muted-foreground">
+                  Extracted details ({importedFields.length})
+                </h3>
+                {importedFields.length === 0 ? (
+                  <p className="py-4 text-center text-sm text-muted-foreground">
+                    No fields were prefilled from biodata.
+                  </p>
+                ) : (
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    {importedFields.map((item) => {
+                      const val = (values[item.field] as string | undefined) ?? item.value
+                      return (
+                        <div
+                          key={item.field}
+                          className={cn(
+                            (item.field === 'about' || item.field === 'horoscope_notes') && 'sm:col-span-2'
+                          )}
+                        >
+                          <label
+                            htmlFor={`biodata-modal-${item.field}`}
+                            className="mb-1 block text-xs font-semibold text-foreground"
+                          >
+                            {item.label}
+                          </label>
+                          {renderPopupFieldInput(item.field, val, (next) => updateImportedField(item.field, next))}
+                        </div>
+                      )
+                    })}
+                  </div>
+                )}
+              </section>
+            </div>
+          )
+        })()}
       </Modal>
 
       <Modal

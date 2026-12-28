@@ -30,6 +30,7 @@ import PartnerBusinessPage from '@/pages/partner/PartnerBusinessPage'
 import PartnerSettingsPage from '@/pages/partner/PartnerSettingsPage'
 import BusinessDirectoryPage from '@/pages/businesses/BusinessDirectoryPage'
 import BusinessDiscoveryPage from '@/pages/businesses/BusinessDiscoveryPage'
+import BusinessProfilesPage from '@/pages/businesses/BusinessProfilesPage'
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 30_000, retry: 1 } },
@@ -71,6 +72,7 @@ const router = createBrowserRouter([
         element: <AuthLayout />,
         children: [
           { path: '/dashboard', element: <HomePage /> },
+          { path: '/businesses/:businessId/profiles', element: <BusinessProfilesPage /> },
           { path: '/matches', element: <MatchesPage /> },
           { path: '/interests', element: <InterestsPage /> },
           { path: '/chats', element: <ChatsPage /> },

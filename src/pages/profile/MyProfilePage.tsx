@@ -7,6 +7,7 @@ import { formatHeightFeet } from '@/lib/height'
 import { Button } from '@/components/ui/button'
 import { Modal } from '@/components/ui/Modal'
 import { useToast } from '@/components/ui/Toast'
+import { NoPhotoGlass } from '@/components/profile/NoPhotoGlass'
 
 export default function MyProfilePage() {
   const qc = useQueryClient()
@@ -138,14 +139,12 @@ export default function MyProfilePage() {
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="lg:col-span-1">
-          <div className="overflow-hidden rounded-3xl border border-border/60 bg-white shadow-sm">
-            <div className="aspect-[3/4] bg-muted">
+          <div className="group overflow-hidden rounded-[1.75rem] border border-primary/10 bg-white shadow-[0_8px_28px_-12px_rgba(42,23,51,0.14)]">
+            <div className="aspect-[1/1] overflow-hidden">
               {profile.photos?.[0]?.url ? (
                 <img src={profile.photos[0].url} alt={profile.full_name} className="h-full w-full object-cover object-top" />
               ) : (
-                <div className="flex h-full w-full items-center justify-center text-muted-foreground">
-                  <User className="h-16 w-16" />
-                </div>
+                <NoPhotoGlass name={profile.full_name} label="Add a photo" size="lg" />
               )}
             </div>
             <div className="p-5">

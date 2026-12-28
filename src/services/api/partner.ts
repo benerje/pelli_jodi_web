@@ -206,6 +206,8 @@ export type PartnerProfileCard = {
   mother_tongue: string
   city: string
   state: string
+  religion?: string
+  community?: string
   highest_education: string
   occupation: string
   primary_photo: PartnerProfilePhoto | null

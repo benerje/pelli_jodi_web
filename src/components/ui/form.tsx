@@ -7,7 +7,7 @@ export const inputClass =
 export const textareaClass =
   'min-h-[110px] w-full resize-y rounded-xl border border-border bg-white px-3.5 py-2.5 text-sm leading-relaxed text-foreground outline-none transition placeholder:text-muted-foreground/70 focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:cursor-not-allowed disabled:bg-muted/60 disabled:opacity-70'
 
-export const selectClass = inputClass + ' cursor-pointer pr-8'
+export const selectClass = inputClass + ' cursor-pointer appearance-none pr-10'
 
 export function Field({
   label,

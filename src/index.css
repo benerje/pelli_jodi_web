@@ -11,10 +11,10 @@
   --card-foreground: #19152D;
   --popover: #FFFFFF;
   --popover-foreground: #19152D;
-  --primary: #6D28D9;
+  --primary: #7C52B8;
   --primary-foreground: #FFFFFF;
-  --secondary: #F3E8FF;
-  --secondary-foreground: #6D28D9;
+  --secondary: #F3EEFA;
+  --secondary-foreground: #6B44A5;
   --muted: #F3F0F7;
   --muted-foreground: #77717F;
   --accent: #EC4899;
@@ -23,7 +23,7 @@
   --destructive-foreground: #FFFFFF;
   --border: #E9E3F2;
   --input: #E9E3F2;
-  --ring: #6D28D9;
+  --ring: #7C52B8;
   --chart-1: #6D28D9;
   --chart-2: #EC4899;
   --chart-3: #A78BFA;
@@ -31,12 +31,12 @@
   --chart-5: #C4B5FD;
   --sidebar: #FFFFFF;
   --sidebar-foreground: #19152D;
-  --sidebar-primary: #6D28D9;
+  --sidebar-primary: #7C52B8;
   --sidebar-primary-foreground: #FFFFFF;
-  --sidebar-accent: #F3E8FF;
-  --sidebar-accent-foreground: #6D28D9;
+  --sidebar-accent: #F3EEFA;
+  --sidebar-accent-foreground: #6B44A5;
   --sidebar-border: #E9E3F2;
-  --sidebar-ring: #6D28D9;
+  --sidebar-ring: #7C52B8;
 }
 
 .dark {
@@ -125,6 +125,26 @@
   }
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-serif);
+  }
+  select {
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236B6577' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.875rem center;
+    background-size: 16px 16px;
+    padding-right: 2.5rem;
+  }
+  select:focus {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%237C52B8' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  }
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+  button:disabled,
+  [role="button"][aria-disabled="true"] {
+    cursor: not-allowed;
   }
 }
 

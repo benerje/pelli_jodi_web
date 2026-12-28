@@ -7,6 +7,7 @@ import { useToast } from '@/components/ui/Toast'
 import { sendInterest, withdrawInterestByProfile } from '@/services/api/interests'
 import { toggleShortlist } from '@/services/api/shortlists'
 import { formatHeightFeet } from '@/lib/height'
+import { NoPhotoGlass } from '@/components/profile/NoPhotoGlass'
 import { cn } from '@/lib/utils'
 import { useState } from 'react'
 
@@ -123,9 +124,9 @@ export default function ProfileDetailPage() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[340px_minmax(0,1fr)]">
-        <div className="overflow-hidden rounded-3xl border border-border/60 bg-white shadow-sm">
-          <div className="aspect-[3/4] bg-muted">
-            {mainPhoto ? <img src={mainPhoto} alt={p.full_name} className="h-full w-full object-cover object-top" /> : <div className="flex h-full items-center justify-center text-muted-foreground">No photo</div>}
+        <div className="group overflow-hidden rounded-[1.75rem] border border-primary/10 bg-white shadow-[0_8px_28px_-12px_rgba(42,23,51,0.14)]">
+          <div className="aspect-[1/1] overflow-hidden">
+            {mainPhoto ? <img src={mainPhoto} alt={p.full_name} className="h-full w-full object-cover object-top" /> : <NoPhotoGlass name={p.full_name} label="Photo on request" size="lg" />}
           </div>
           <div className="p-4">
             <div className="flex items-center gap-2 font-serif text-2xl font-bold text-foreground">

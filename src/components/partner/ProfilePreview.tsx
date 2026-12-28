@@ -14,6 +14,7 @@ import {
 import type { BusinessProfile } from '@/services/api/businesses'
 import type { PartnerProfileDetail } from '@/services/api/partner'
 import { CoBrand, StatusPill } from '@/components/partner/BusinessIdentity'
+import { NoPhotoGlass } from '@/components/profile/NoPhotoGlass'
 import { formatHeightFeet } from '@/lib/height'
 import { cn } from '@/lib/utils'
 
@@ -246,16 +247,11 @@ export function ProfilePreview({
 
       <div className="grid gap-5 p-4 sm:p-5 md:grid-cols-[220px_1fr] lg:grid-cols-[250px_1fr]">
         <div>
-          <div className="relative aspect-[4/5] overflow-hidden rounded-2xl border border-border/60 bg-gradient-to-br from-[#F3E8FF] via-[#FBF8FC] to-[#FFF8E6]">
+          <div className="relative aspect-[4/5] overflow-hidden rounded-2xl border border-primary/10">
             {primary ? (
               <img src={primary.url} alt={name} className="h-full w-full object-cover object-top" />
             ) : (
-              <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-primary/60">
-                <div className="flex h-20 w-20 items-center justify-center rounded-full bg-white/80 shadow-sm">
-                  <User className="h-9 w-9" />
-                </div>
-                <span className="text-xs font-medium">No photo added yet</span>
-              </div>
+              <NoPhotoGlass name={name} label="No photo added yet" />
             )}
             {profile.is_locked ? (
               <span className="absolute left-3 top-3 rounded-full bg-[#2A1733]/85 px-2.5 py-1 text-[11px] font-semibold text-white">

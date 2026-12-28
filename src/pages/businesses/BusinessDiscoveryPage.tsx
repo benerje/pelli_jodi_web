@@ -24,6 +24,7 @@ import {
 } from 'lucide-react'
 import { BusinessLogo, CoBrand, VerificationBadge } from '@/components/partner/BusinessIdentity'
 import { MARITAL_STATUS_LABELS } from '@/components/partner/ProfilePreview'
+import { NoPhotoGlass } from '@/components/profile/NoPhotoGlass'
 import { Button } from '@/components/ui/button'
 import { Field, inputClass, selectClass } from '@/components/ui/form'
 import { Skeleton, SkeletonCard } from '@/components/ui/Skeleton'
@@ -92,89 +93,84 @@ function BusinessHeaderSkeleton() {
 function BusinessProfileCard({ profile }: { profile: BusinessProfile }) {
   const photo = profile.primary_photo?.thumbnail_url || profile.primary_photo?.url
   const location = [profile.city, profile.state].filter(Boolean).join(', ')
+  const education = [profile.highest_education, profile.field_of_study].filter(Boolean).join(' · ')
+  const community = [profile.religion, profile.community].filter(Boolean).join(' · ')
   const contact = profile.contact
 
   return (
-    <article className="flex flex-col overflow-hidden rounded-3xl border border-border/60 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl">
-      <div className="relative aspect-[4/5] overflow-hidden bg-gradient-to-br from-[#F3E8FF] via-[#FBF8FC] to-[#FFF8E6]">
+    <article className="group flex h-full flex-col overflow-hidden rounded-[1.75rem] border border-primary/10 bg-white shadow-[0_8px_28px_-12px_rgba(42,23,51,0.14)] transition-all duration-300 hover:-translate-y-1 hover:border-primary/25 hover:shadow-[0_20px_44px_-16px_rgba(42,23,51,0.22)]">
+      <div className="relative aspect-[1/1] overflow-hidden">
         {photo ? (
-          <img
-            src={photo}
-            alt={profile.full_name || 'Profile photo'}
-            loading="lazy"
-            className="h-full w-full object-cover object-top"
-          />
+          <>
+            <img
+              src={photo}
+              alt={profile.full_name || 'Profile photo'}
+              loading="lazy"
+              className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.04]"
+            />
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#1f1226]/35 to-transparent" />
+          </>
         ) : (
-          <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-primary/60">
-            <div className="flex h-20 w-20 items-center justify-center rounded-full bg-white/85 shadow-sm">
-              <Users className="h-9 w-9" />
-            </div>
-            <span className="text-xs font-medium">Photo available on request</span>
-          </div>
+          <NoPhotoGlass name={profile.full_name} label="Photo on request" />
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" />
         {profile.verified ? (
-          <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full border border-[#D9B65A]/50 bg-[#FFF8E6]/95 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-[#8A6100] backdrop-blur">
-            <BadgeCheck className="h-3.5 w-3.5" /> Verified profile
+          <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full border border-white/75 bg-white/80 px-2.5 py-1 text-[10px] font-bold tracking-wide text-[#8A6100] shadow-sm backdrop-blur-md">
+            <BadgeCheck className="h-3 w-3 text-[#B8860B]" /> Verified
           </span>
         ) : null}
-        <div className="absolute inset-x-0 bottom-0 p-4 text-white">
-          <h3 className="truncate font-serif text-xl font-bold">
-            {profile.full_name || 'Unnamed profile'}
-            {profile.age != null ? <span className="font-normal">, {profile.age}</span> : null}
-          </h3>
-          <p className="mt-0.5 truncate text-xs text-white/85">
-            {[profile.occupation, location].filter(Boolean).join(' · ') || 'Matrimony profile'}
-          </p>
-        </div>
+        {profile.height_cm || profile.marital_status ? (
+          <div className="absolute inset-x-3 bottom-3 z-10 flex flex-wrap gap-1.5">
+            {profile.height_cm ? (
+              <span className="inline-flex items-center gap-1 rounded-full border border-white/75 bg-white/75 px-2.5 py-0.5 text-[10px] font-semibold text-[#2A1733] shadow-sm backdrop-blur-md">
+                <Ruler className="h-2.5 w-2.5 text-primary" /> {formatHeightFeet(profile.height_cm)}
+              </span>
+            ) : null}
+            {profile.marital_status ? (
+              <span className="inline-flex items-center gap-1 rounded-full border border-white/75 bg-white/75 px-2.5 py-0.5 text-[10px] font-semibold text-[#2A1733] shadow-sm backdrop-blur-md">
+                <Heart className="h-2.5 w-2.5 text-primary" />
+                {MARITAL_STATUS_LABELS[profile.marital_status] || profile.marital_status}
+              </span>
+            ) : null}
+          </div>
+        ) : null}
       </div>
 
       <div className="flex flex-1 flex-col p-4">
-        <div className="flex flex-wrap gap-1.5">
-          {profile.height_cm ? (
-            <span className="inline-flex items-center gap-1 rounded-full bg-[#FBF8FC] px-2.5 py-1 text-[11px] font-medium text-foreground/80">
-              <Ruler className="h-3 w-3 text-primary" /> {formatHeightFeet(profile.height_cm)}
-            </span>
-          ) : null}
-          {profile.marital_status ? (
-            <span className="inline-flex items-center gap-1 rounded-full bg-[#FBF8FC] px-2.5 py-1 text-[11px] font-medium text-foreground/80">
-              <Heart className="h-3 w-3 text-primary" />{' '}
-              {MARITAL_STATUS_LABELS[profile.marital_status] || profile.marital_status}
-            </span>
-          ) : null}
-          {profile.mother_tongue ? (
-            <span className="inline-flex items-center gap-1 rounded-full bg-[#FBF8FC] px-2.5 py-1 text-[11px] font-medium text-foreground/80">
-              {profile.mother_tongue}
-            </span>
+        <div className="min-w-0">
+          <div className="flex items-baseline gap-1.5">
+            <h3 className="truncate font-serif text-[17px] font-bold leading-snug tracking-tight text-[#1F1226]">
+              {profile.full_name || 'Unnamed profile'}
+            </h3>
+            {profile.age != null ? (
+              <span className="shrink-0 font-serif text-[15px] font-medium text-muted-foreground">
+                {profile.age}
+              </span>
+            ) : null}
+          </div>
+          {profile.occupation ? (
+            <p className="mt-0.5 flex items-center gap-1.5 truncate text-xs font-medium text-primary/85">
+              <Briefcase className="h-3 w-3 shrink-0" />
+              <span className="truncate">{profile.occupation}</span>
+            </p>
           ) : null}
         </div>
 
-        <dl className="mt-3.5 space-y-2 text-xs">
-          {profile.highest_education ? (
-            <div className="flex items-start gap-2">
-              <dt className="mt-0.5 text-primary/70">
+        <dl className="mt-3 space-y-2 border-t border-border/50 pt-3 text-xs">
+          {education ? (
+            <div className="flex items-center gap-2.5">
+              <dt className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#F5EFF9] text-primary">
                 <GraduationCap className="h-3.5 w-3.5" />
               </dt>
-              <dd className="min-w-0 text-foreground/85">
-                {[profile.highest_education, profile.field_of_study].filter(Boolean).join(' · ')}
-              </dd>
+              <dd className="min-w-0 truncate text-foreground/85">{education}</dd>
             </div>
           ) : null}
-          {profile.occupation ? (
-            <div className="flex items-start gap-2">
-              <dt className="mt-0.5 text-primary/70">
-                <Briefcase className="h-3.5 w-3.5" />
-              </dt>
-              <dd className="min-w-0 text-foreground/85">{profile.occupation}</dd>
-            </div>
-          ) : null}
-          {profile.religion || profile.community ? (
-            <div className="flex items-start gap-2">
-              <dt className="mt-0.5 text-primary/70">
+          {community || profile.mother_tongue ? (
+            <div className="flex items-start gap-2.5">
+              <dt className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#FFF8E6] text-[#9A7010]">
                 <Sparkles className="h-3.5 w-3.5" />
               </dt>
               <dd className="min-w-0 text-foreground/85">
-                {[profile.religion, profile.community].filter(Boolean).join(' · ')}
+                {[community, profile.mother_tongue].filter(Boolean).join(' · ')}
                 {profile.raasi || profile.star ? (
                   <span className="block text-[11px] text-muted-foreground">
                     {[profile.raasi && `Raasi: ${profile.raasi}`, profile.star && `Star: ${profile.star}`]
@@ -186,11 +182,11 @@ function BusinessProfileCard({ profile }: { profile: BusinessProfile }) {
             </div>
           ) : null}
           {location ? (
-            <div className="flex items-start gap-2">
-              <dt className="mt-0.5 text-primary/70">
+            <div className="flex items-center gap-2.5">
+              <dt className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#F5EFF9] text-primary">
                 <MapPin className="h-3.5 w-3.5" />
               </dt>
-              <dd className="min-w-0 text-foreground/85">{location}</dd>
+              <dd className="min-w-0 truncate text-foreground/85">{location}</dd>
             </div>
           ) : null}
         </dl>
@@ -235,7 +231,7 @@ function BusinessProfileCard({ profile }: { profile: BusinessProfile }) {
             </div>
           )}
 
-          <div className="mt-3 flex items-center justify-between gap-2 border-t border-border/60 pt-3">
+          <div className="mt-3 flex items-center justify-between gap-2 border-t border-border/50 pt-3">
             <span className="inline-flex min-w-0 items-center gap-1.5">
               <BusinessLogo
                 name={profile.business.business_name}
