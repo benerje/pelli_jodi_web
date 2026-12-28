@@ -85,6 +85,13 @@ const EMPTY_ADV_FILTERS = {
 type AdvFilters = typeof EMPTY_ADV_FILTERS
 
 const RELIGION_OPTIONS = ['Hindu', 'Muslim', 'Christian', 'Sikh', 'Jain', 'Buddhist', 'Parsi', 'Jewish', 'Spiritual', 'Other']
+const COMMUNITY_OPTIONS = [
+  'Kamma', 'Reddy', 'Kapu', 'Brahmin', 'Vysya', 'Arya Vysya', 'Velama', 'Raju', 'Padmasali', 'Goud',
+  'Yadav', 'Balija', 'Naidu', 'Banjara', 'Mala', 'Madiga', 'Telaga', 'Ontari', 'Kshatriya',
+  'Nair', 'Ezhava', 'Vokkaliga', 'Lingayat', 'Mudaliar', 'Pillai', 'Chettiar', 'Gounder', 'Vanniyar', 'Nadar', 'Thevar',
+  'Maratha', 'Patel', 'Agarwal', 'Bania', 'Kayastha', 'Rajput', 'Jat', 'Khatri', 'Arora',
+  'Sunni', 'Shia', 'Syrian Christian', 'Roman Catholic', 'Protestant', 'Other',
+]
 const LANGUAGE_OPTIONS = ['Telugu', 'Hindi', 'English', 'Tamil', 'Kannada', 'Malayalam', 'Marathi', 'Gujarati', 'Bengali', 'Odia', 'Punjabi', 'Urdu', 'Other']
 const EDUCATION_OPTIONS = [
   'High School / SSC', 'Intermediate / 12th', 'Diploma',
@@ -109,7 +116,7 @@ const ADV_FILTER_LABELS: Record<keyof AdvFilters, string> = {
   min_height_cm: 'Min height',
   max_height_cm: 'Max height',
   religion: 'Religion',
-  community: 'Community',
+  community: 'Caste / Community',
   mother_tongue: 'Language',
   education: 'Education',
   occupation: 'Occupation',
@@ -454,6 +461,18 @@ export default function PartnerProfilesPage() {
     }
     return [...extra, ...EDUCATION_OPTIONS]
   }, [allProfiles])
+  const communityChoices = useMemo(() => {
+    const seen = new Set(COMMUNITY_OPTIONS.map((o) => o.toLowerCase()))
+    const extra: string[] = []
+    for (const p of allProfiles) {
+      const comm = (p.community || '').trim()
+      if (comm && !seen.has(comm.toLowerCase())) {
+        seen.add(comm.toLowerCase())
+        extra.push(comm)
+      }
+    }
+    return [...extra, ...COMMUNITY_OPTIONS]
+  }, [allProfiles])
   const queryText = searchInput.trim().toLowerCase()
 
   const profiles = useMemo(() => {
@@ -716,8 +735,11 @@ export default function PartnerProfilesPage() {
               </select>
             </label>
             <label className="block">
-              <span className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">Community</span>
-              <input type="text" value={adv.community} onChange={(e) => updateAdv('community', e.target.value)} placeholder="e.g. Reddy" className={cn(inputClass, 'h-8 text-xs')} />
+              <span className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">Caste / Community</span>
+              <select value={adv.community} onChange={(e) => updateAdv('community', e.target.value)} className={cn(selectClass, 'h-8 text-xs')}>
+                <option value="">Any</option>
+                {communityChoices.map((o) => <option key={o} value={o}>{o}</option>)}
+              </select>
             </label>
             <label className="block">
               <span className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">Mother tongue</span>
