@@ -26,7 +26,7 @@ import {
   StatusPill,
   VerificationBadge,
 } from '@/components/partner/BusinessIdentity'
-import { getPartnerDashboard, type PartnerActivityItem, type PartnerDashboard, type UsageMeter } from '@/services/api/partner'
+import { getPartnerDashboard, type PartnerActivityItem, type PartnerDashboard } from '@/services/api/partner'
 import { formatDateTime, formatNumber, timeAgo } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
@@ -141,33 +141,6 @@ function StatusDonut({ status }: { status: PartnerDashboard['charts']['profile_s
   )
 }
 
-function UsageBar({ label, meter, hint }: { label: string; meter: UsageMeter; hint?: string }) {
-  const percent = meter.unlimited ? 0 : Math.min(100, meter.percent ?? 0)
-  return (
-    <div>
-      <div className="mb-1.5 flex items-baseline justify-between gap-3 text-xs">
-        <span className="font-medium text-foreground">{label}</span>
-        <span className="text-muted-foreground">
-          {meter.unlimited ? `${formatNumber(meter.used)} · Unlimited` : `${formatNumber(meter.used)} / ${formatNumber(meter.limit)}`}
-        </span>
-      </div>
-      <div className="h-2 overflow-hidden rounded-full bg-muted">
-        {meter.unlimited ? (
-          <div className="h-full w-full rounded-full bg-gradient-to-r from-[#6D28D9] via-[#A78BFA] to-[#D0A840]" />
-        ) : (
-          <div
-            className={cn(
-              'h-full rounded-full transition-all',
-              meter.reached ? 'bg-[#C94A5A]' : percent > 80 ? 'bg-[#D0A840]' : 'bg-primary'
-            )}
-            style={{ width: `${Math.max(percent, meter.used > 0 ? 4 : 0)}%` }}
-          />
-        )}
-      </div>
-      {hint ? <p className="mt-1 text-[11px] text-muted-foreground">{hint}</p> : null}
-    </div>
-  )
-}
 
 function activityIcon(action: string) {
   if (action.includes('created')) return UserPlus
@@ -239,8 +212,7 @@ export default function PartnerDashboardPage() {
     )
   }
 
-  const { stats, usage, usage_summary: summary, subscription } = data
-  const plan = subscription.plan
+  const { stats, usage_summary: summary } = data
 
   const statCards = [
     {
@@ -348,9 +320,9 @@ export default function PartnerDashboardPage() {
         ))}
       </section>
 
-      {/* Charts + plan usage */}
-      <div className="grid gap-5 xl:grid-cols-3">
-        <section className="rounded-3xl border border-border/60 bg-white p-5 shadow-sm xl:col-span-2">
+      {/* Charts */}
+      <div className="grid gap-5">
+        <section className="rounded-3xl border border-border/60 bg-white p-5 shadow-sm">
           <div className="mb-4 flex items-center justify-between gap-3">
             <div>
               <h3 className="font-serif text-lg font-bold text-foreground">Discovery activity</h3>
@@ -366,28 +338,6 @@ export default function PartnerDashboardPage() {
               <h4 className="mb-4 text-sm font-semibold text-foreground">Profile mix</h4>
               <StatusDonut status={data.charts.profile_status} />
             </div>
-          </div>
-        </section>
-
-        <section className="rounded-3xl border border-border/60 bg-white p-5 shadow-sm">
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Current plan</p>
-              <h3 className="mt-1 font-serif text-xl font-bold text-foreground">{plan.name}</h3>
-              <p className="text-xs text-muted-foreground">
-                {plan.price_paise === 0 ? 'Free forever' : `₹${plan.price_inr.toLocaleString('en-IN')} / ${plan.duration_days ? `${plan.duration_days} days` : 'month'}`}
-                {subscription.days_remaining != null ? ` · ${subscription.days_remaining} days left` : ''}
-              </p>
-            </div>
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FFF8E6] text-[#8A6100]">
-              <Sparkles className="h-5 w-5" />
-            </span>
-          </div>
-          <div className="mt-5 space-y-4">
-            <UsageBar label="Profiles created" meter={usage.profiles} />
-            <UsageBar label="Active profiles" meter={usage.active_profiles} />
-            <UsageBar label="Profile views this month" meter={usage.monthly_profile_views} />
-            <UsageBar label="Contact requests this month" meter={usage.monthly_contact_requests} />
           </div>
         </section>
       </div>

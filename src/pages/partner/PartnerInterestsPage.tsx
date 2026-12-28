@@ -194,18 +194,24 @@ function InterestCard({
         </div>
 
         {item.status === 'pending' ? (
-          <div className="flex items-center gap-2">
+          <div className="flex w-full items-center gap-2 sm:w-auto">
             <Button
               type="button"
               size="sm"
               variant="outline"
-              className="h-9 border-border px-3.5 text-foreground"
+              className="h-9 flex-1 border-border px-3.5 text-foreground sm:flex-none"
               disabled={busy}
               onClick={() => onRespond('decline')}
             >
               <X className="h-3.5 w-3.5" /> Decline
             </Button>
-            <Button type="button" size="sm" className="h-9 px-4" disabled={busy} onClick={() => onRespond('accept')}>
+            <Button
+              type="button"
+              size="sm"
+              className="h-9 flex-1 px-4 sm:flex-none"
+              disabled={busy}
+              onClick={() => onRespond('accept')}
+            >
               <Check className="h-3.5 w-3.5" /> Accept interest
             </Button>
           </div>

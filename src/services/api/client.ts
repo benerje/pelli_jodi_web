@@ -16,13 +16,39 @@ apiClient.interceptors.request.use(async (config) => {
   return config
 })
 
-type RetryConfig = InternalAxiosRequestConfig & { _retry?: boolean }
+type RetryConfig = InternalAxiosRequestConfig & { _retry?: boolean; _transientRetry?: number }
+
+const TRANSIENT_STATUSES = new Set([502, 503, 504])
+const MAX_TRANSIENT_RETRIES = 2
+
+function isTransientFailure(error: AxiosError): boolean {
+  const status = error.response?.status
+  if (status === undefined) {
+    return error.code === 'ERR_NETWORK' || error.code === 'ECONNABORTED' || error.code === 'ETIMEDOUT'
+  }
+  return TRANSIENT_STATUSES.has(status)
+}
+
+const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
 apiClient.interceptors.response.use(
   (response) => response,
   async (error: AxiosError) => {
     const original = error.config as RetryConfig | undefined
     const url = original?.url ?? ''
+    const method = (original?.method ?? 'get').toLowerCase()
+
+    // Cloudflare Workers can transiently return 502/503/504 (or drop the request entirely, which
+    // browsers surface as a network error / CORS failure). Retrying idempotent GETs hides that.
+    if (original && method === 'get' && !url.includes('/auth/refresh/') && isTransientFailure(error)) {
+      const attempt = (original._transientRetry ?? 0) + 1
+      if (attempt <= MAX_TRANSIENT_RETRIES) {
+        original._transientRetry = attempt
+        await delay(500 * attempt)
+        return apiClient(original)
+      }
+    }
+
     const canRefresh =
       error.response?.status === 401 &&
       original &&
@@ -48,7 +74,12 @@ apiClient.interceptors.response.use(
     }
 
     const payload = error.response?.data as { error?: { message?: string } } | undefined
-    const message = payload?.error?.message || error.message || 'Something went wrong. Please try again.'
+    const status = error.response?.status
+    const transientMessage =
+      status === undefined || status >= 500
+        ? 'The server is temporarily busy. Please try again.'
+        : error.message || 'Something went wrong. Please try again.'
+    const message = payload?.error?.message || transientMessage
     return Promise.reject(new Error(message))
   }
 )

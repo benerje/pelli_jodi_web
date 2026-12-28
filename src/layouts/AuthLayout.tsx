@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { useQuery } from '@tanstack/react-query'
 import { Home, Sparkles, Heart, MessageCircle, User, Menu, X, LogOut, HelpCircle, Bell, ShieldAlert } from 'lucide-react'
 import { useSessionStore } from '@/store/sessionStore'
 import { logout } from '@/services/api/auth'
 import { clearTokens } from '@/services/storage/tokenStorage'
+import { getMyProfile, getOnboardingStatus } from '@/services/api/profiles'
 
 const tabs = [
   { to: '/dashboard', label: 'Home', icon: Home },
@@ -20,6 +22,11 @@ export function AuthLayout() {
   const clearSession = useSessionStore((s) => s.clearSession)
   const role = useSessionStore((s) => s.role)
   const setRole = useSessionStore((s) => s.setRole)
+  const { data: myProfile } = useQuery({ queryKey: ['myProfile'], queryFn: getMyProfile, staleTime: 60_000, retry: 1 })
+  const { data: onboarding } = useQuery({ queryKey: ['onboarding-status'], queryFn: getOnboardingStatus, staleTime: 60_000, retry: 1 })
+  const displayName = myProfile?.full_name?.trim() || 'My Account'
+  const avatarUrl = myProfile?.photos?.find((p: any) => p.is_primary)?.thumbnail_url || myProfile?.photos?.find((p: any) => p.is_primary)?.url || myProfile?.photos?.[0]?.thumbnail_url || myProfile?.photos?.[0]?.url || null
+  const completion = Math.max(0, Math.min(100, Number(onboarding?.completion_percentage ?? myProfile?.completion_percentage ?? 0)))
 
   useEffect(() => {
     if (role) return
@@ -191,12 +198,24 @@ export function AuthLayout() {
           <div className="relative">
             <button
               onClick={() => setMenuOpen((v) => !v)}
-              className="flex items-center gap-2 rounded-full border border-border/60 bg-white px-2 py-1.5 transition hover:shadow-sm"
+              className="flex items-center gap-3 rounded-2xl border border-border/60 bg-white px-2 py-1.5 pr-3 transition hover:shadow-sm"
             >
-              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-primary to-secondary text-xs font-bold text-white">
-                U
+              {avatarUrl ? (
+                <img src={avatarUrl} alt={displayName} className="h-9 w-9 rounded-full object-cover object-top" />
+              ) : (
+                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-primary to-secondary text-xs font-bold text-white">
+                  {displayName.charAt(0).toUpperCase()}
+                </div>
+              )}
+              <div className="min-w-0 text-left">
+                <div className="max-w-[140px] truncate text-sm font-medium text-foreground">{displayName}</div>
+                <div className="mt-0.5 flex items-center gap-2">
+                  <div className="h-1.5 w-16 overflow-hidden rounded-full bg-muted">
+                    <div className="h-full rounded-full bg-primary" style={{ width: `${completion}%` }} />
+                  </div>
+                  <span className="text-[10px] font-medium text-muted-foreground">{completion}%</span>
+                </div>
               </div>
-              <span className="text-sm font-medium text-foreground">Account</span>
             </button>
             {menuOpen && (
               <div className="absolute right-0 top-12 w-48 rounded-2xl border border-border/60 bg-white p-2 shadow-xl">
@@ -213,7 +232,7 @@ export function AuthLayout() {
       </div>
 
       {/* Main content */}
-      <main className="flex-1 overflow-y-auto pt-14 lg:pt-16 pb-16 lg:pb-0">
+      <main className="flex-1 overflow-y-auto pt-14 lg:pt-0 pb-16 lg:pb-0">
         <Outlet />
       </main>
       </div>

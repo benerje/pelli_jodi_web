@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -67,68 +67,87 @@ export default function CreateProfilePage() {
     }
   }, [step, searchParams, setSearchParams])
 
+  // NOTE: `reset` from react-hook-form is NOT referentially stable, so it must never be an effect
+  // dependency here — otherwise every render re-fetches the profile and wipes what the user typed.
+  const prefillStartedRef = useRef(false)
+  const resetRef = useRef(reset)
+  resetRef.current = reset
   useEffect(() => {
-    getMyProfile().then((p: any) => {
-      if (!p) return
-      setHasExistingProfile(true)
-      reset({
-        full_name: p.full_name || '',
-        profile_for: p.profile_for || 'self',
-        gender: p.gender || 'male',
-        date_of_birth: p.date_of_birth || '',
-        height_cm: p.height_cm || 160,
-        marital_status: p.marital_status || 'never_married',
-        mother_tongue: p.mother_tongue || '',
-        about: p.about || '',
-        visibility: p.visibility || 'public',
-        photos_private: Boolean(p.photos_private),
-        show_income: p.show_income !== false,
-        loc_country: p.location?.country || 'India',
-        loc_state: p.location?.state || '',
-        loc_city: p.location?.city || '',
-        rel_religion: p.religion?.religion || '',
-        rel_community: p.religion?.community || '',
-        rel_sub_community: p.religion?.sub_community || '',
-        rel_gothram: p.religion?.gothram || '',
-        rel_star: p.religion?.star || '',
-        rel_manglik_status: p.religion?.manglik_status || '',
-        edu_highest_education: p.education?.highest_education || '',
-        edu_field_of_study: p.education?.field_of_study || '',
-        edu_institution: p.education?.institution || '',
-        occ_occupation: p.occupation?.occupation || '',
-        occ_employer: p.occupation?.employer || '',
-        occ_employment_type: p.occupation?.employment_type || '',
-        occ_income_min: p.occupation?.annual_income_min ?? null,
-        occ_income_max: p.occupation?.annual_income_max ?? null,
-        occ_currency: p.occupation?.currency || 'INR',
-        fam_family_type: p.family?.family_type || '',
-        fam_family_status: p.family?.family_status || '',
-        fam_father_occupation: p.family?.father_occupation || '',
-        fam_mother_occupation: p.family?.mother_occupation || '',
-        fam_brothers: p.family?.brothers ?? 0,
-        fam_sisters: p.family?.sisters ?? 0,
-        life_diet: p.lifestyle?.diet || '',
-        life_smoking: p.lifestyle?.smoking || '',
-        life_drinking: p.lifestyle?.drinking || '',
-        life_exercise: p.lifestyle?.exercise || '',
-        pref_min_age: p.preferences?.min_age ?? 21,
-        pref_max_age: p.preferences?.max_age ?? 40,
-        pref_min_height_cm: p.preferences?.min_height_cm ?? null,
-        pref_max_height_cm: p.preferences?.max_height_cm ?? null,
-        pref_min_income: p.preferences?.min_income ?? null,
-        pref_max_income: p.preferences?.max_income ?? null,
-        pref_religions: p.preferences?.religions || [],
-        pref_communities: p.preferences?.communities || [],
-        pref_mother_tongues: p.preferences?.mother_tongues || [],
-        pref_educations: p.preferences?.educations || [],
-        pref_occupations: p.preferences?.occupations || [],
-        pref_marital_statuses: p.preferences?.marital_statuses || [],
-        pref_states: p.preferences?.states || [],
-        pref_cities: p.preferences?.cities || [],
-        horoscope_notes: '',
-      })
-    }).catch(() => {})
-  }, [reset])
+    if (prefillStartedRef.current) return
+    let cancelled = false
+    ;(async () => {
+      for (let attempt = 0; attempt < 3; attempt++) {
+        try {
+          const p: any = await getMyProfile()
+          if (cancelled) return
+          if (!p) { prefillStartedRef.current = true; return }
+          prefillStartedRef.current = true
+          setHasExistingProfile(true)
+          resetRef.current({
+            full_name: p.full_name || '',
+            profile_for: p.profile_for || 'self',
+            gender: p.gender || 'male',
+            date_of_birth: p.date_of_birth || '',
+            height_cm: p.height_cm || 160,
+            marital_status: p.marital_status || 'never_married',
+            mother_tongue: p.mother_tongue || '',
+            about: p.about || '',
+            visibility: p.visibility || 'public',
+            photos_private: Boolean(p.photos_private),
+            show_income: p.show_income !== false,
+            loc_country: p.location?.country || 'India',
+            loc_state: p.location?.state || '',
+            loc_city: p.location?.city || '',
+            rel_religion: p.religion?.religion || '',
+            rel_community: p.religion?.community || '',
+            rel_sub_community: p.religion?.sub_community || '',
+            rel_gothram: p.religion?.gothram || '',
+            rel_star: p.religion?.star || '',
+            rel_manglik_status: p.religion?.manglik_status || '',
+            edu_highest_education: p.education?.highest_education || '',
+            edu_field_of_study: p.education?.field_of_study || '',
+            edu_institution: p.education?.institution || '',
+            occ_occupation: p.occupation?.occupation || '',
+            occ_employer: p.occupation?.employer || '',
+            occ_employment_type: p.occupation?.employment_type || '',
+            occ_income_min: p.occupation?.annual_income_min ?? null,
+            occ_income_max: p.occupation?.annual_income_max ?? null,
+            occ_currency: p.occupation?.currency || 'INR',
+            fam_family_type: p.family?.family_type || '',
+            fam_family_status: p.family?.family_status || '',
+            fam_father_occupation: p.family?.father_occupation || '',
+            fam_mother_occupation: p.family?.mother_occupation || '',
+            fam_brothers: p.family?.brothers ?? 0,
+            fam_sisters: p.family?.sisters ?? 0,
+            life_diet: p.lifestyle?.diet || '',
+            life_smoking: p.lifestyle?.smoking || '',
+            life_drinking: p.lifestyle?.drinking || '',
+            life_exercise: p.lifestyle?.exercise || '',
+            pref_min_age: p.preferences?.min_age ?? 21,
+            pref_max_age: p.preferences?.max_age ?? 40,
+            pref_min_height_cm: p.preferences?.min_height_cm ?? null,
+            pref_max_height_cm: p.preferences?.max_height_cm ?? null,
+            pref_min_income: p.preferences?.min_income ?? null,
+            pref_max_income: p.preferences?.max_income ?? null,
+            pref_religions: p.preferences?.religions || [],
+            pref_communities: p.preferences?.communities || [],
+            pref_mother_tongues: p.preferences?.mother_tongues || [],
+            pref_educations: p.preferences?.educations || [],
+            pref_occupations: p.preferences?.occupations || [],
+            pref_marital_statuses: p.preferences?.marital_statuses || [],
+            pref_states: p.preferences?.states || [],
+            pref_cities: p.preferences?.cities || [],
+            horoscope_notes: '',
+          })
+          return
+        } catch {
+          if (attempt < 2) await new Promise((r) => setTimeout(r, 800 * (attempt + 1)))
+        }
+      }
+      // leave prefillStartedRef false so a remount can retry
+    })()
+    return () => { cancelled = true }
+  }, [])
 
   const STEP_FIELDS: (keyof ProfileFormValues)[][] = [
     ['full_name', 'profile_for', 'gender', 'date_of_birth', 'height_cm', 'marital_status', 'mother_tongue', 'about', 'visibility'],
@@ -178,7 +197,9 @@ export default function CreateProfilePage() {
 
   const next = async () => {
     const fields = STEP_FIELDS[step]
-    const ok = fields && fields.length > 0 ? await trigger(fields as any) : await trigger()
+    // Only validate the fields that belong to this step. Steps without inputs (e.g. Photos) pass
+    // straight through; full validation happens on final submit, which jumps to the offending step.
+    const ok = fields && fields.length > 0 ? await trigger(fields as any) : true
     if (ok) {
       setError(null)
       setStep((s) => Math.min(s + 1, TOTAL_STEPS - 1))
@@ -278,46 +299,10 @@ export default function CreateProfilePage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="border-b border-border/60 bg-white">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <Link to="/dashboard" aria-label="Go to dashboard" className="inline-flex items-center">
-            <img src="/brand/pellijodi-logo.png" alt="PelliJodi" className="h-9 w-auto" />
-          </Link>
-          <div className="text-sm text-muted-foreground">Step {step + 1} of {TOTAL_STEPS}</div>
-        </div>
-      </header>
-
-      <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
-        {/* Progress */}
-        <div className="mb-5">
-          <div className="mb-3 flex items-center justify-between gap-3">
-            <div>
-              <h1 className="font-serif text-xl font-bold text-foreground sm:text-2xl">{hasExistingProfile ? 'Complete your profile' : 'Create your profile'}</h1>
-              <p className="mt-0.5 text-sm text-muted-foreground">Fill details to get listed. Minimum: name, gender, DOB, marital status, city, state, caste, education.</p>
-            </div>
-            <div className="shrink-0 text-xs font-medium text-muted-foreground">{Math.round(progress)}%</div>
-          </div>
-          <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
-            <div className="h-full rounded-full bg-gradient-to-r from-primary to-secondary transition-all duration-500" style={{ width: `${progress}%` }} />
-          </div>
-          <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
-            {STEPS.map((label, i) => (
-              <button
-                key={label}
-                type="button"
-                onClick={() => { setError(null); setStep(i) }}
-                className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium transition ${
-                  i === step
-                    ? 'border-primary bg-primary/10 text-primary'
-                    : i < step
-                      ? 'border-green-200 bg-green-50 text-green-700'
-                      : 'border-border bg-white text-muted-foreground hover:border-primary/30 hover:text-foreground'
-                }`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
+      <div className="mx-auto max-w-5xl px-4 py-4 sm:px-6 sm:py-6 lg:px-8">
+        <div className="mb-5 flex items-center justify-between gap-3">
+          <h1 className="font-serif text-xl font-bold text-foreground sm:text-2xl">{hasExistingProfile ? 'Complete your profile' : 'Create your profile'}</h1>
+          <div className="shrink-0 text-xs font-medium text-muted-foreground">{Math.round(progress)}%</div>
         </div>
 
         {error && (
@@ -332,6 +317,29 @@ export default function CreateProfilePage() {
           setError('Please fill the highlighted mandatory fields before submitting.')
           setTimeout(scrollToFirstError, 50)
         })} className="rounded-3xl border border-border/60 bg-card p-6 shadow-sm sm:p-8">
+          <div className="mb-6">
+            <div className="mb-3 flex gap-2 overflow-x-auto pb-1">
+              {STEPS.map((label, i) => (
+                <button
+                  key={label}
+                  type="button"
+                  onClick={() => { setError(null); setStep(i) }}
+                  className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium transition ${
+                    i === step
+                      ? 'border-primary bg-primary/10 text-primary'
+                      : i < step
+                        ? 'border-green-200 bg-green-50 text-green-700'
+                        : 'border-border bg-white text-muted-foreground hover:border-primary/30 hover:text-foreground'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
+              <div className="h-full rounded-full bg-gradient-to-r from-primary to-secondary transition-all duration-500" style={{ width: `${progress}%` }} />
+            </div>
+          </div>
           <AnimatePresence mode="wait">
             <motion.div
               key={step}

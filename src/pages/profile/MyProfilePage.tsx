@@ -1,18 +1,34 @@
 import { Link } from 'react-router-dom'
 import { useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { getMyProfile, getOnboardingStatus, updateProfile } from '@/services/api/profiles'
 import { User, MapPin, GraduationCap, Heart, AlertCircle } from 'lucide-react'
 import { formatHeightFeet } from '@/lib/height'
 import { Button } from '@/components/ui/button'
 import { Modal } from '@/components/ui/Modal'
+import { useToast } from '@/components/ui/Toast'
 
 export default function MyProfilePage() {
+  const qc = useQueryClient()
+  const toast = useToast()
   const { data: profile, isLoading } = useQuery({ queryKey: ['myProfile'], queryFn: getMyProfile })
   const { isLoading: onboardingLoading } = useQuery({ queryKey: ['onboarding-status'], queryFn: getOnboardingStatus, staleTime: 30_000 })
   const [showMinDetails, setShowMinDetails] = useState(false)
   const [minSaving, setMinSaving] = useState(false)
   const [minForm, setMinForm] = useState({ full_name: '', gender: 'male', date_of_birth: '', marital_status: 'never_married', loc_state: '', loc_city: '', caste: '', education: '' })
+  const openMinDetails = () => {
+    setMinForm({
+      full_name: profile?.full_name || '',
+      gender: profile?.gender || 'male',
+      date_of_birth: profile?.date_of_birth || '',
+      marital_status: profile?.marital_status || 'never_married',
+      loc_state: profile?.location?.state || '',
+      loc_city: profile?.location?.city || '',
+      caste: profile?.religion?.community || '',
+      education: profile?.education?.highest_education || '',
+    })
+    setShowMinDetails(true)
+  }
 
   if (isLoading) {
     return (
@@ -88,7 +104,7 @@ export default function MyProfilePage() {
               </div>
               <div className="mt-1 flex flex-wrap items-center gap-2">
                 <p className="text-[11px] text-muted-foreground">Add minimum details to get your profile listed.</p>
-                <button type="button" onClick={() => setShowMinDetails(true)} className="text-[11px] font-semibold text-primary underline underline-offset-2">Add details</button>
+                <button type="button" onClick={openMinDetails} className="text-[11px] font-semibold text-primary underline underline-offset-2">Add details</button>
               </div>
             </div>
             <Button asChild size="sm" className="h-8 shrink-0 px-3 text-xs"><Link to="/create-profile?step=0">Complete profile</Link></Button>
@@ -96,23 +112,17 @@ export default function MyProfilePage() {
         </div>
       ) : null}
 
-      <Modal open={showMinDetails} onOpenChange={(open) => {
-        setShowMinDetails(open)
-        if (open) {
-          setMinForm({ full_name: profile?.full_name || '', gender: profile?.gender || 'male', date_of_birth: profile?.date_of_birth || '', marital_status: profile?.marital_status || 'never_married', loc_state: profile?.location?.state || '', loc_city: profile?.location?.city || '', caste: profile?.religion?.community || '', education: profile?.education?.highest_education || '' })
-          getMyProfile().then((p: any) => {
-            if (!p) return
-            setMinForm({ full_name: p.full_name || '', gender: p.gender || 'male', date_of_birth: p.date_of_birth || '', marital_status: p.marital_status || 'never_married', loc_state: p.location?.state || '', loc_city: p.location?.city || '', caste: p.religion?.community || '', education: p.education?.highest_education || '' })
-          }).catch(() => {})
-        }
-      }} title="Add minimum details" description="Fill these to get your profile listed. Rest can be completed later." size="md" footer={<><Button type="button" variant="ghost" onClick={() => setShowMinDetails(false)} disabled={minSaving}>Cancel</Button><Button type="button" disabled={minSaving} onClick={async () => {
-        if (!minForm.full_name.trim() || !minForm.date_of_birth || !minForm.loc_state.trim() || !minForm.loc_city.trim() || !minForm.caste.trim() || !minForm.education.trim()) { alert('Please fill all minimum details.'); return }
+      <Modal open={showMinDetails} onOpenChange={(open) => setShowMinDetails(open)} title="Add minimum details" description="Fill these to get your profile listed. Rest can be completed later." size="md" footer={<><Button type="button" variant="ghost" onClick={() => setShowMinDetails(false)} disabled={minSaving}>Cancel</Button><Button type="button" disabled={minSaving} onClick={async () => {
+        if (!minForm.full_name.trim() || !minForm.date_of_birth || !minForm.loc_state.trim() || !minForm.loc_city.trim() || !minForm.caste.trim() || !minForm.education.trim()) { toast.error('Please fill all minimum details.'); return }
         setMinSaving(true)
         try {
           await updateProfile({ full_name: minForm.full_name.trim(), gender: minForm.gender, date_of_birth: minForm.date_of_birth, marital_status: minForm.marital_status, location: { country: 'India', state: minForm.loc_state.trim(), city: minForm.loc_city.trim() }, religion: { community: minForm.caste.trim() }, education: { highest_education: minForm.education.trim() } })
+          toast.success('Details saved.')
           setShowMinDetails(false)
-          window.location.reload()
-        } catch (e) { alert((e as Error).message || 'Could not save details.') } finally { setMinSaving(false) }
+          qc.invalidateQueries({ queryKey: ['myProfile'] })
+          qc.invalidateQueries({ queryKey: ['onboarding-status'] })
+          qc.invalidateQueries({ queryKey: ['recommended'] })
+        } catch (e) { toast.error((e as Error).message || 'Could not save details.') } finally { setMinSaving(false) }
       }}>{minSaving ? 'Saving...' : 'Save details'}</Button></>}>
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="block"><span className="mb-1 block text-sm font-medium text-foreground">Full name *</span><input value={minForm.full_name} onChange={(e) => setMinForm((p) => ({ ...p, full_name: e.target.value }))} className="h-10 w-full rounded-xl border border-border bg-background px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" /></label>

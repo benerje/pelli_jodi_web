@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { recommendedProfiles } from '@/services/api/discovery'
@@ -33,6 +33,39 @@ export default function HomePage() {
     full_name: '', gender: 'male', date_of_birth: '', marital_status: 'never_married',
     loc_state: '', loc_city: '', caste: '', education: '',
   })
+  const minTouchedRef = useRef(false)
+
+  const applyProfileToMinForm = (p: any) => {
+    if (!p) return
+    setMinForm({
+      full_name: p.full_name || '',
+      gender: p.gender || 'male',
+      date_of_birth: p.date_of_birth || '',
+      marital_status: p.marital_status || 'never_married',
+      loc_state: p.location?.state || '',
+      loc_city: p.location?.city || '',
+      caste: p.religion?.community || '',
+      education: p.education?.highest_education || '',
+    })
+  }
+
+  // Modal's onOpenChange only fires for close requests, so prefill explicitly when opening.
+  const openMinDetails = () => {
+    minTouchedRef.current = false
+    const cached = qc.getQueryData<any>(['myProfile'])
+    if (cached) applyProfileToMinForm(cached)
+    setShowMinDetails(true)
+    getMyProfile()
+      .then((p: any) => {
+        if (!minTouchedRef.current) applyProfileToMinForm(p)
+      })
+      .catch(() => {})
+  }
+
+  const updateMinForm = (key: keyof typeof minForm, value: string) => {
+    minTouchedRef.current = true
+    setMinForm((prev) => ({ ...prev, [key]: value }))
+  }
   const { data, isLoading } = useQuery({
     queryKey: ['recommended'],
     queryFn: recommendedProfiles,
@@ -115,7 +148,7 @@ export default function HomePage() {
   ]
 
   return (
-    <div className="px-4 pb-4 sm:px-6 sm:pb-6 lg:px-8 lg:pb-8">
+    <div className="px-4 pb-4 pt-4 sm:px-6 sm:pb-6 sm:pt-6 lg:px-8 lg:pb-8">
       <BusinessStoriesRow />
 
       <div className="mb-4">
@@ -162,7 +195,7 @@ export default function HomePage() {
               </div>
               <div className="mt-1 flex flex-wrap items-center gap-2">
                 <p className="text-[11px] text-muted-foreground">Add minimum details to get your profile listed.</p>
-                <button type="button" onClick={() => setShowMinDetails(true)} className="text-[11px] font-semibold text-primary underline underline-offset-2">Add details</button>
+                <button type="button" onClick={openMinDetails} className="text-[11px] font-semibold text-primary underline underline-offset-2">Add details</button>
               </div>
             </div>
             <Button asChild size="sm" className="h-8 shrink-0 px-3 text-xs">
@@ -237,26 +270,7 @@ export default function HomePage() {
 
       <Modal
         open={showMinDetails}
-        onOpenChange={(open) => {
-          setShowMinDetails(open)
-          if (open) {
-            getMyProfile().then((p: any) => {
-              if (!p) return
-              setMinForm({
-                full_name: p.full_name || '',
-                gender: p.gender || 'male',
-                date_of_birth: p.date_of_birth || '',
-                marital_status: p.marital_status || 'never_married',
-                loc_state: p.location?.state || '',
-                loc_city: p.location?.city || '',
-                caste: p.religion?.community || '',
-                education: p.education?.highest_education || '',
-              })
-            }).catch(() => {
-              // no profile yet - keep defaults
-            })
-          }
-        }}
+        onOpenChange={(open) => setShowMinDetails(open)}
         title="Add minimum details"
         description="Fill these to get your profile listed. Rest can be completed later."
         size="md"
@@ -280,7 +294,14 @@ export default function HomePage() {
                   education: { highest_education: minForm.education.trim() },
                 }
                 if (profileStatus === 'not_started') {
-                  await createProfile({ ...payload, profile_for: 'self', mother_tongue: '', height_cm: null })
+                  try {
+                    await createProfile({ ...payload, profile_for: 'self', mother_tongue: '', height_cm: null })
+                  } catch (createError) {
+                    // A profile can already exist if onboarding status was stale or a previous
+                    // attempt succeeded but its response was lost — save into it instead.
+                    if (!/already exists/i.test((createError as Error).message)) throw createError
+                    await updateProfile(payload)
+                  }
                 } else {
                   await updateProfile(payload)
                 }
@@ -300,22 +321,22 @@ export default function HomePage() {
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="block">
             <span className="mb-1 block text-sm font-medium text-foreground">Full name *</span>
-            <input value={minForm.full_name} onChange={(e) => setMinForm((p) => ({ ...p, full_name: e.target.value }))} className="h-10 w-full rounded-xl border border-border bg-background px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" placeholder="Your full name" />
+            <input value={minForm.full_name} onChange={(e) => updateMinForm('full_name', e.target.value)} className="h-10 w-full rounded-xl border border-border bg-background px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" placeholder="Your full name" />
           </label>
           <label className="block">
             <span className="mb-1 block text-sm font-medium text-foreground">Gender *</span>
-            <select value={minForm.gender} onChange={(e) => setMinForm((p) => ({ ...p, gender: e.target.value }))} className="h-10 w-full rounded-xl border border-border bg-background px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20">
+            <select value={minForm.gender} onChange={(e) => updateMinForm('gender', e.target.value)} className="h-10 w-full rounded-xl border border-border bg-background px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20">
               <option value="male">Male</option>
               <option value="female">Female</option>
             </select>
           </label>
           <label className="block">
             <span className="mb-1 block text-sm font-medium text-foreground">Date of birth *</span>
-            <input type="date" value={minForm.date_of_birth} onChange={(e) => setMinForm((p) => ({ ...p, date_of_birth: e.target.value }))} className="h-10 w-full rounded-xl border border-border bg-background px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" />
+            <input type="date" value={minForm.date_of_birth} onChange={(e) => updateMinForm('date_of_birth', e.target.value)} className="h-10 w-full rounded-xl border border-border bg-background px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" />
           </label>
           <label className="block">
             <span className="mb-1 block text-sm font-medium text-foreground">Marital status *</span>
-            <select value={minForm.marital_status} onChange={(e) => setMinForm((p) => ({ ...p, marital_status: e.target.value }))} className="h-10 w-full rounded-xl border border-border bg-background px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20">
+            <select value={minForm.marital_status} onChange={(e) => updateMinForm('marital_status', e.target.value)} className="h-10 w-full rounded-xl border border-border bg-background px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20">
               <option value="never_married">Never Married</option>
               <option value="divorced">Divorced</option>
               <option value="widowed">Widowed</option>
@@ -324,19 +345,19 @@ export default function HomePage() {
           </label>
           <label className="block">
             <span className="mb-1 block text-sm font-medium text-foreground">City *</span>
-            <input value={minForm.loc_city} onChange={(e) => setMinForm((p) => ({ ...p, loc_city: e.target.value }))} className="h-10 w-full rounded-xl border border-border bg-background px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" placeholder="e.g. Hyderabad" />
+            <input value={minForm.loc_city} onChange={(e) => updateMinForm('loc_city', e.target.value)} className="h-10 w-full rounded-xl border border-border bg-background px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" placeholder="e.g. Hyderabad" />
           </label>
           <label className="block">
             <span className="mb-1 block text-sm font-medium text-foreground">State *</span>
-            <input value={minForm.loc_state} onChange={(e) => setMinForm((p) => ({ ...p, loc_state: e.target.value }))} className="h-10 w-full rounded-xl border border-border bg-background px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" placeholder="e.g. Telangana" />
+            <input value={minForm.loc_state} onChange={(e) => updateMinForm('loc_state', e.target.value)} className="h-10 w-full rounded-xl border border-border bg-background px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" placeholder="e.g. Telangana" />
           </label>
           <label className="block">
             <span className="mb-1 block text-sm font-medium text-foreground">Caste / Community *</span>
-            <input value={minForm.caste} onChange={(e) => setMinForm((p) => ({ ...p, caste: e.target.value }))} className="h-10 w-full rounded-xl border border-border bg-background px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" placeholder="e.g. Reddy" />
+            <input value={minForm.caste} onChange={(e) => updateMinForm('caste', e.target.value)} className="h-10 w-full rounded-xl border border-border bg-background px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" placeholder="e.g. Reddy" />
           </label>
           <label className="block">
             <span className="mb-1 block text-sm font-medium text-foreground">Education *</span>
-            <input value={minForm.education} onChange={(e) => setMinForm((p) => ({ ...p, education: e.target.value }))} className="h-10 w-full rounded-xl border border-border bg-background px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" placeholder="e.g. B.Tech" />
+            <input value={minForm.education} onChange={(e) => updateMinForm('education', e.target.value)} className="h-10 w-full rounded-xl border border-border bg-background px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" placeholder="e.g. B.Tech" />
           </label>
         </div>
       </Modal>

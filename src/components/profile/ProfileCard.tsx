@@ -94,7 +94,7 @@ export function ProfileCard({
   }
 
   return (
-    <div className="group overflow-hidden rounded-3xl border border-border/60 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
+    <div className="group relative overflow-hidden rounded-3xl border border-border/60 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
       <Link to={`/profiles/${profile.id}`} className="relative block aspect-[3/4] overflow-hidden">
         {photo ? (
           <img
@@ -111,27 +111,6 @@ export function ProfileCard({
           </div>
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/5 to-transparent" />
-
-        {business?.business_name ? (
-          <Link
-            to={business.id ? `/businesses/${business.id}` : '#'}
-            onClick={(event) => event.stopPropagation()}
-            className="absolute left-3 top-3 inline-flex max-w-[70%] items-center gap-1.5 rounded-full bg-white/95 py-1 pl-1 pr-2.5 text-[10px] font-semibold text-foreground shadow-sm backdrop-blur transition hover:bg-white"
-            title={`${business.business_name} — Powered by PelliJodi`}
-          >
-            <BusinessLogo
-              name={business.business_name}
-              logoUrl={business.logo_url}
-              size="xs"
-              className="h-6 w-6 rounded-full border-0 shadow-none"
-              imgClassName="p-0.5"
-            />
-            <span className="truncate">{business.business_name}</span>
-            {business.verified ? (
-              <BadgeCheck className="h-3.5 w-3.5 shrink-0 text-[#B8860B]" aria-label="Verified business" />
-            ) : null}
-          </Link>
-        ) : null}
 
         {profile.match_score != null && (
           <div className="absolute right-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-xs font-semibold text-primary backdrop-blur">
@@ -196,6 +175,25 @@ export function ProfileCard({
           </div>
         </div>
       </Link>
+      {business?.business_name ? (
+        <Link
+          to={business.id ? `/businesses/${business.id}` : '#'}
+          className="absolute left-3 top-3 z-10 inline-flex max-w-[70%] items-center gap-1.5 rounded-full bg-white/95 py-1 pl-1 pr-2.5 text-[10px] font-semibold text-foreground shadow-sm backdrop-blur transition hover:bg-white"
+          title={`${business.business_name} — Powered by PelliJodi`}
+        >
+          <BusinessLogo
+            name={business.business_name}
+            logoUrl={business.logo_url}
+            size="xs"
+            className="h-6 w-6 rounded-full border-0 shadow-none"
+            imgClassName="p-0.5"
+          />
+          <span className="truncate">{business.business_name}</span>
+          {business.verified ? (
+            <BadgeCheck className="h-3.5 w-3.5 shrink-0 text-[#B8860B]" aria-label="Verified business" />
+          ) : null}
+        </Link>
+      ) : null}
       <div className="p-4">
         <Link to={`/profiles/${profile.id}`} className="block">
         <div className="flex items-center gap-3 text-xs text-muted-foreground">
@@ -229,7 +227,7 @@ export function ProfileCard({
         open={deleteOpen}
         onOpenChange={(open) => { if (!deleting) { setDeleteOpen(open); if (!open) setDeleteReason('') } }}
         title="Delete profile"
-        description={`This will hide ${profile.full_name || 'this profile'} from discovery. Please provide a reason.`}
+        description={`This will permanently delete ${profile.full_name || 'this profile'} and remove it from discovery and matches. Please provide a reason.`}
         size="sm"
         footer={
           <>

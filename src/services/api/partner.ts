@@ -451,13 +451,8 @@ export type BiodataImportResult = {
   message?: string
 }
 
-export async function importPartnerBiodata(input: { image?: File | null; text?: string }): Promise<BiodataImportResult> {
-  const form = new FormData()
-  if (input.text?.trim()) form.append('text', input.text.trim())
-  if (input.image) form.append('image', input.image)
-  const res = await partnerClient.post('/partner/profiles/import-biodata/', form, {
-    headers: { 'Content-Type': undefined },
-  })
+export async function importPartnerBiodata(input: { text: string }): Promise<BiodataImportResult> {
+  const res = await partnerClient.post('/partner/profiles/import-biodata/', { text: input.text })
   return res.data.data
 }
 

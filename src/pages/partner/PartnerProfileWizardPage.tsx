@@ -976,9 +976,36 @@ export default function PartnerProfileWizardPage() {
     setImporting(true)
     setImportMessage(null)
     try {
-      const result = await importPartnerBiodata({ image: importImage, text })
+      let extractedText = text
+      if (importImage) {
+        setImportMessage('Reading photo text in your browser…')
+        const { createWorker } = await import('tesseract.js')
+        const worker = await createWorker('eng', 1, {
+          logger: (m: any) => {
+            if (m?.status === 'recognizing text' && typeof m.progress === 'number') {
+              setImportMessage(`Reading photo text… ${Math.round(m.progress * 100)}%`)
+            }
+          },
+        })
+        try {
+          const { data } = await worker.recognize(importImage)
+          const ocrText = (data?.text || '').trim()
+          extractedText = [text, ocrText].filter(Boolean).join('\n').trim()
+        } finally {
+          await worker.terminate().catch(() => {})
+        }
+        if (!extractedText) {
+          const message = 'No text was detected in the photo. Try a clearer image or paste the biodata text.'
+          setImportMessage(message)
+          toast.info(message)
+          return
+        }
+        if (!text) setImportText(extractedText)
+      }
+
+      const result = await importPartnerBiodata({ text: extractedText })
       const applied = applyImportedFields((result.fields || {}) as Record<string, unknown>)
-      if (result.extracted_text && !text) setImportText(result.extracted_text)
+      if (result.extracted_text && !text && !importImage) setImportText(result.extracted_text)
       const message =
         applied > 0
           ? `Filled ${applied} field${applied === 1 ? '' : 's'} from the biodata. Please review before saving.`
@@ -1496,7 +1523,7 @@ export default function PartnerProfileWizardPage() {
               <div>
                 <p className="text-sm font-semibold text-foreground">Import from biodata (optional)</p>
                 <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-                  Upload a biodata photo or paste biodata text. We’ll read it with open-source PaddleOCR and fill matching fields for you to review.
+                  Upload a biodata photo or paste biodata text. Photo text is read in your browser (lightweight OCR) and matching fields are filled for you to review.
                 </p>
               </div>
             </div>
@@ -2272,6 +2299,12 @@ export default function PartnerProfileWizardPage() {
                 </li>
               ))}
             </ul>
+            {missingCount === 0 ? (
+              <Button type="button" className="mt-4 h-10 w-full" onClick={() => void handlePublish()} disabled={busy}>
+                {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+                {isEdit ? 'Publish profile' : 'Create profile'}
+              </Button>
+            ) : null}
             <p className="mt-3 flex items-start gap-1.5 border-t border-border/60 pt-3 text-[11px] leading-relaxed text-muted-foreground">
               <Images className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary/70" />
               {photoCount === 0

@@ -86,7 +86,11 @@ export default function ProfileDetailPage() {
     { title: 'Location', icon: MapPin, rows: [['City', city], ['State', state], ['Country', p.location?.country]] },
     { title: 'Religion & Community', icon: Sparkles, rows: [
       ['Religion', p.religion?.religion || p.religion], ['Caste / Community', p.religion?.community || p.community],
-      ['Sub-community', p.religion?.sub_community], ['Gothram', p.religion?.gothram], ['Raasi', p.religion?.raasi], ['Star', p.religion?.star],
+      ['Sub-community', p.religion?.sub_community || p.religion_detail?.sub_community],
+      ['Gothram', p.religion?.gothram || p.religion_detail?.gothram],
+      ['Raasi', p.religion?.raasi || p.religion_detail?.raasi],
+      ['Star', p.religion?.star || p.religion_detail?.star],
+      ['Manglik / Dosham', p.religion?.manglik_status || p.religion_detail?.manglik_status],
     ]},
     { title: 'Education & Career', icon: GraduationCap, rows: [
       ['Education', p.education_detail?.highest_education || p.education?.highest_education || p.highest_education],
@@ -97,12 +101,18 @@ export default function ProfileDetailPage() {
       ['Employer', p.occupation?.employer],
     ]},
     { title: 'Family', icon: Users, rows: [
-      ['Family type', p.family?.family_type], ['Family status', p.family?.family_status],
-      ['Father occupation', p.family?.father_occupation], ['Mother occupation', p.family?.mother_occupation],
-      ['Brothers', p.family?.brothers], ['Sisters', p.family?.sisters],
+      ['Family type', p.family?.family_type ?? p.family_detail?.family_type],
+      ['Family status', p.family?.family_status ?? p.family_detail?.family_status],
+      ['Father occupation', p.family?.father_occupation ?? p.family_detail?.father_occupation],
+      ['Mother occupation', p.family?.mother_occupation ?? p.family_detail?.mother_occupation],
+      ['Brothers', p.family?.brothers ?? p.family_detail?.brothers],
+      ['Sisters', p.family?.sisters ?? p.family_detail?.sisters],
     ]},
     { title: 'Lifestyle', icon: Briefcase, rows: [
-      ['Diet', p.lifestyle?.diet], ['Smoking', p.lifestyle?.smoking], ['Drinking', p.lifestyle?.drinking], ['Exercise', p.lifestyle?.exercise],
+      ['Diet', p.lifestyle?.diet ?? p.lifestyle_detail?.diet],
+      ['Smoking', p.lifestyle?.smoking ?? p.lifestyle_detail?.smoking],
+      ['Drinking', p.lifestyle?.drinking ?? p.lifestyle_detail?.drinking],
+      ['Exercise', p.lifestyle?.exercise ?? p.lifestyle_detail?.exercise],
     ]},
   ]
 
