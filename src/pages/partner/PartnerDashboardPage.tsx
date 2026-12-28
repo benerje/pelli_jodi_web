@@ -221,6 +221,7 @@ export default function PartnerDashboardPage() {
       hint: `${summary.draft_profiles} draft${summary.draft_profiles === 1 ? '' : 's'}`,
       icon: Users,
       color: 'bg-primary/10 text-primary',
+      to: '/partner/profiles',
     },
     {
       label: 'Active Profiles',
@@ -228,6 +229,7 @@ export default function PartnerDashboardPage() {
       hint: `Live on discovery`,
       icon: CheckCircle2,
       color: 'bg-emerald-50 text-emerald-600',
+      to: '/partner/profiles?status=active',
     },
     {
       label: 'Locked Profiles',
@@ -235,6 +237,7 @@ export default function PartnerDashboardPage() {
       hint: `Hidden until unlocked`,
       icon: LockKeyhole,
       color: 'bg-amber-50 text-amber-700',
+      to: '/partner/profiles?locked=true',
     },
     {
       label: 'Profile Views',
@@ -242,6 +245,7 @@ export default function PartnerDashboardPage() {
       hint: `${formatNumber(stats.monthly_profile_views)} this month`,
       icon: Eye,
       color: 'bg-sky-50 text-sky-600',
+      to: '/partner/profiles?has_views=true',
     },
     {
       label: 'Interests Received',
@@ -249,6 +253,7 @@ export default function PartnerDashboardPage() {
       hint: `${formatNumber(stats.pending_interests)} awaiting response`,
       icon: Heart,
       color: 'bg-rose-50 text-rose-600',
+      to: '/partner/profiles?has_interests=true',
     },
     {
       label: 'Contact Requests',
@@ -256,6 +261,7 @@ export default function PartnerDashboardPage() {
       hint: 'Enquiries this month',
       icon: Inbox,
       color: 'bg-[#FFF8E6] text-[#8A6100]',
+      to: '/partner/interests',
     },
   ]
 
@@ -309,14 +315,21 @@ export default function PartnerDashboardPage() {
       {/* Stat cards */}
       <section aria-label="Business statistics" className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
         {statCards.map((card) => (
-          <div key={card.label} className="rounded-2xl border border-border/60 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
-            <div className={cn('flex h-10 w-10 items-center justify-center rounded-xl', card.color)}>
-              <card.icon className="h-5 w-5" aria-hidden="true" />
+          <Link
+            key={card.label}
+            to={card.to}
+            className="group rounded-2xl border border-border/60 bg-white p-4 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <div className={cn('flex h-10 w-10 items-center justify-center rounded-xl', card.color)}>
+                <card.icon className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <ArrowRight className="h-3.5 w-3.5 text-muted-foreground/50 transition-all group-hover:translate-x-0.5 group-hover:text-primary" />
             </div>
             <div className="mt-3 font-serif text-2xl font-bold text-foreground">{card.value}</div>
-            <div className="text-xs font-medium text-foreground/80">{card.label}</div>
+            <div className="text-xs font-medium text-foreground/80 group-hover:text-primary">{card.label}</div>
             <div className="mt-0.5 text-[11px] text-muted-foreground">{card.hint}</div>
-          </div>
+          </Link>
         ))}
       </section>
 

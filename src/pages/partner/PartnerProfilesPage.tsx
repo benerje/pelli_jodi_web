@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   Archive,
@@ -80,6 +80,8 @@ const EMPTY_ADV_FILTERS = {
   hide_contact: '',
   has_photo: '',
   verified: '',
+  has_views: '',
+  has_interests: '',
 }
 
 type AdvFilters = typeof EMPTY_ADV_FILTERS
@@ -126,6 +128,8 @@ const ADV_FILTER_LABELS: Record<keyof AdvFilters, string> = {
   hide_contact: 'Contact',
   has_photo: 'Photo',
   verified: 'Verified',
+  has_views: 'Views',
+  has_interests: 'Interests',
 }
 
 function formatFilterChipValue(key: keyof AdvFilters, value: string): string {
@@ -136,6 +140,8 @@ function formatFilterChipValue(key: keyof AdvFilters, value: string): string {
   if (key === 'hide_contact') return value === 'true' ? 'Hidden' : 'Visible'
   if (key === 'has_photo') return value === 'true' ? 'With photo' : 'No photo'
   if (key === 'verified') return value === 'true' ? 'Verified' : 'Unverified'
+  if (key === 'has_views') return 'With views'
+  if (key === 'has_interests') return 'With interests'
   return value
 }
 
@@ -379,14 +385,20 @@ function PartnerProfileCardView({
 
 export default function PartnerProfilesPage() {
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
   const queryClient = useQueryClient()
   const toast = useToast()
 
   const [searchInput, setSearchInput] = useState('')
-  const [status, setStatus] = useState('')
+  const [status, setStatus] = useState(() => searchParams.get('status') || '')
   const [sort, setSort] = useState('recent')
   const [advOpen, setAdvOpen] = useState(false)
-  const [adv, setAdv] = useState<AdvFilters>(EMPTY_ADV_FILTERS)
+  const [adv, setAdv] = useState<AdvFilters>(() => ({
+    ...EMPTY_ADV_FILTERS,
+    locked: searchParams.get('locked') || '',
+    has_views: searchParams.get('has_views') || '',
+    has_interests: searchParams.get('has_interests') || '',
+  }))
   const [pendingAction, setPendingAction] = useState<string | null>(null)
   const [viewId, setViewId] = useState<string | null>(null)
   const [photosId, setPhotosId] = useState<string | null>(null)
@@ -511,6 +523,8 @@ export default function PartnerProfilesPage() {
       if (adv.has_photo === 'false' && (profile.photo_count > 0 || Boolean(profile.primary_photo))) return false
       if (adv.verified === 'true' && !profile.verified) return false
       if (adv.verified === 'false' && profile.verified) return false
+      if (adv.has_views === 'true' && profile.profile_views <= 0) return false
+      if (adv.has_interests === 'true' && profile.interests_received <= 0) return false
 
       if (queryText) {
         const haystack = [
