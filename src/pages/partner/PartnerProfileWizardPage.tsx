@@ -31,6 +31,7 @@ import {
   User,
   Users,
   Wallet,
+  X,
   type LucideIcon,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -592,15 +593,16 @@ export function missingForPublish(values: ProfileFormValues): MissingItem[] {
 
 export function readinessChecks(values: ProfileFormValues) {
   const age = calculateAge(values.date_of_birth)
+  const location = [values.loc_city.trim(), values.loc_state.trim()].filter(Boolean).join(', ')
   return [
-    { label: 'Full name', ok: Boolean(values.full_name.trim()), step: 0 },
-    { label: 'Gender', ok: values.gender === 'male' || values.gender === 'female', step: 0 },
-    { label: 'Date of birth (18+)', ok: age != null && age >= 18, step: 0 },
-    { label: 'Height', ok: Boolean(values.height_cm.trim()), step: 0 },
-    { label: 'Marital status', ok: Boolean(values.marital_status), step: 0 },
-    { label: 'State & city', ok: Boolean(values.loc_state.trim() && values.loc_city.trim()), step: 0 },
-    { label: 'Religion', ok: Boolean(values.rel_religion.trim()), step: 3 },
-    { label: 'Education', ok: Boolean(values.edu_highest_education.trim()), step: 1 },
+    { label: 'Full name', ok: Boolean(values.full_name.trim()), step: 0, value: values.full_name.trim() },
+    { label: 'Gender', ok: values.gender === 'male' || values.gender === 'female', step: 0, value: values.gender === 'male' ? 'Male' : values.gender === 'female' ? 'Female' : '' },
+    { label: 'Date of birth (18+)', ok: age != null && age >= 18, step: 0, value: values.date_of_birth ? `${values.date_of_birth}${age != null ? ` (${age} yrs)` : ''}` : '' },
+    { label: 'Height', ok: Boolean(values.height_cm.trim()), step: 0, value: values.height_cm ? `${values.height_cm} cm` : '' },
+    { label: 'Marital status', ok: Boolean(values.marital_status), step: 0, value: MARITAL_STATUS_LABELS[values.marital_status] || values.marital_status || '' },
+    { label: 'State & city', ok: Boolean(values.loc_state.trim() && values.loc_city.trim()), step: 0, value: location },
+    { label: 'Religion', ok: Boolean(values.rel_religion.trim()), step: 3, value: values.rel_religion.trim() },
+    { label: 'Education', ok: Boolean(values.edu_highest_education.trim()), step: 1, value: values.edu_highest_education.trim() },
   ]
 }
 
@@ -723,7 +725,7 @@ export default function PartnerProfileWizardPage() {
   const [savedAt, setSavedAt] = useState<string | null>(null)
   const [autosaveError, setAutosaveError] = useState<string | null>(null)
   const [unsaved, setUnsaved] = useState(false)
-  const [importOpen, setImportOpen] = useState(true)
+  const [importOpen, setImportOpen] = useState(false)
   const [importText, setImportText] = useState('')
   const [importImage, setImportImage] = useState<File | null>(null)
   const [importing, setImporting] = useState(false)
@@ -949,11 +951,12 @@ export default function PartnerProfileWizardPage() {
     for (const [sourceKey, value] of Object.entries(raw)) {
       const field = BIODATA_FIELD_MAP[sourceKey]
       if (!field) continue
+      // Keep some fields manual (user should choose).
+      if (field === 'gender') continue
       const normalized = normalizeImportedValue(field, value)
       if (!normalized) continue
 
       // Respect constrained option fields.
-      if (field === 'gender' && normalized !== 'male' && normalized !== 'female') continue
       if (field === 'marital_status' && !(normalized in MARITAL_STATUS_LABELS)) continue
       if (field === 'rel_manglik_status' && !['yes', 'no', 'anshik', 'dont_know'].includes(normalized)) continue
 
@@ -1000,19 +1003,24 @@ export default function PartnerProfileWizardPage() {
           toast.info(message)
           return
         }
-        if (!text) setImportText(extractedText)
       }
 
       const result = await importPartnerBiodata({ text: extractedText })
       const applied = applyImportedFields((result.fields || {}) as Record<string, unknown>)
-      if (result.extracted_text && !text && !importImage) setImportText(result.extracted_text)
       const message =
         applied > 0
           ? `Filled ${applied} field${applied === 1 ? '' : 's'} from the biodata. Please review before saving.`
           : result.message || 'No matching fields were detected. You can still fill the form manually.'
       setImportMessage(message)
-      if (applied > 0) toast.success(`Imported ${applied} field${applied === 1 ? '' : 's'} from biodata.`)
-      else toast.info(message)
+      // Clear noisy input after extraction.
+      setImportText('')
+      setImportImage(null)
+      setImportOpen(false)
+      if (applied > 0) {
+        toast.success(`Imported ${applied} field${applied === 1 ? '' : 's'} from biodata.`)
+      } else {
+        toast.info(message)
+      }
     } catch (err) {
       const message = errorMessage(err, 'Could not extract biodata details.')
       setImportMessage(message)
@@ -1509,93 +1517,17 @@ export default function PartnerProfileWizardPage() {
         </div>
 
         {/* Import from biodata */}
-        <div className="mt-6 rounded-2xl border border-primary/15 bg-[#FBF8FC] p-4 sm:p-5">
+        <div className="mt-6">
           <button
             type="button"
-            onClick={() => setImportOpen((v) => !v)}
-            className="flex w-full items-start justify-between gap-3 text-left"
-            aria-expanded={importOpen}
+            onClick={() => setImportOpen(true)}
+            className="inline-flex items-center gap-2 rounded-full border border-border/70 bg-white px-4 py-2 text-sm font-medium text-foreground/80 shadow-sm transition hover:border-primary/30 hover:text-foreground"
           >
-            <div className="flex items-start gap-3">
-              <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                <Sparkles className="h-5 w-5" />
-              </span>
-              <div>
-                <p className="text-sm font-semibold text-foreground">Import from biodata (optional)</p>
-                <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-                  Upload a biodata photo or paste biodata text. Photo text is read in your browser (lightweight OCR) and matching fields are filled for you to review.
-                </p>
-              </div>
-            </div>
-            <span className="rounded-full border border-border/70 bg-white px-2.5 py-1 text-[11px] font-semibold text-muted-foreground">
-              {importOpen ? 'Hide' : 'Show'}
-            </span>
+            <Sparkles className="h-4 w-4 text-primary" />
+            <span>Import from biodata</span>
           </button>
-
-          {importOpen ? (
-            <div className="mt-4 space-y-4">
-              <div className="grid gap-4 lg:grid-cols-[1fr_220px]">
-                <div>
-                  <label htmlFor="biodata-text" className="mb-1.5 block text-xs font-semibold text-foreground">
-                    Paste biodata text
-                  </label>
-                  <textarea
-                    id="biodata-text"
-                    value={importText}
-                    onChange={(e) => setImportText(e.target.value)}
-                    className={textareaClass + ' min-h-[140px] bg-white'}
-                    placeholder={'Name: Priya Sharma\nDOB: 12/08/1998\nHeight: 5\'4"\nReligion: Hindu\nEducation: B.Tech\nOccupation: Software Engineer\nCity: Hyderabad'}
-                  />
-                </div>
-                <div>
-                  <p className="mb-1.5 block text-xs font-semibold text-foreground">Or upload photo/screenshot</p>
-                  <label className="flex min-h-[140px] cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-border/70 bg-white px-4 py-4 text-center transition hover:border-primary/40 hover:bg-secondary/20">
-                    <ImagePlus className="h-7 w-7 text-primary/70" />
-                    <span className="mt-2 text-sm font-medium text-foreground">
-                      {importImage ? importImage.name : 'Choose biodata image'}
-                    </span>
-                    <span className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
-                      JPG, JPEG, PNG, WebP. Clear text works best.
-                    </span>
-                    <input
-                      type="file"
-                      accept="image/jpeg,image/jpg,image/png,image/webp,image/bmp,image/tiff,.jpg,.jpeg,.png,.webp,.bmp,.tiff"
-                      className="hidden"
-                      onChange={(e) => {
-                        const file = e.target.files?.[0] ?? null
-                        setImportImage(file)
-                        e.target.value = ''
-                      }}
-                    />
-                  </label>
-                  {importImage ? (
-                    <button
-                      type="button"
-                      onClick={() => setImportImage(null)}
-                      className="mt-2 text-xs font-medium text-muted-foreground underline underline-offset-2 hover:text-foreground"
-                    >
-                      Remove image
-                    </button>
-                  ) : null}
-                </div>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-3">
-                <Button type="button" onClick={handleImportBiodata} disabled={importing} className="h-10">
-                  {importing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-                  {importing ? 'Extracting details…' : 'Extract & fill details'}
-                </Button>
-                <p className="text-[11px] leading-relaxed text-muted-foreground">
-                  Existing filled fields are kept. Review all imported values before saving.
-                </p>
-              </div>
-
-              {importMessage ? (
-                <div className="rounded-xl border border-border/70 bg-white px-3 py-2.5 text-xs leading-relaxed text-foreground/80">
-                  {importMessage}
-                </div>
-              ) : null}
-            </div>
+          {importMessage ? (
+            <p className="mt-2 px-1 text-xs leading-relaxed text-muted-foreground">{importMessage}</p>
           ) : null}
         </div>
 
@@ -2286,13 +2218,18 @@ export default function PartnerProfileWizardPage() {
                       item.ok ? 'text-foreground/80 hover:bg-[#FBF8FC]' : 'text-amber-800 hover:bg-amber-50'
                     )}
                   >
-                    <span className="flex items-center gap-2">
+                    <span className="flex min-w-0 items-center gap-2">
                       {item.ok ? (
                         <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
                       ) : (
                         <AlertCircle className="h-4 w-4 shrink-0 text-amber-600" />
                       )}
-                      {item.label}
+                      <span className="min-w-0">
+                        <span className="block">{item.label}</span>
+                        {item.ok && item.value ? (
+                          <span className="block truncate text-[11px] font-normal text-muted-foreground">{item.value}</span>
+                        ) : null}
+                      </span>
                     </span>
                     {!item.ok ? <span className="shrink-0 text-[10px] font-semibold uppercase tracking-wide text-amber-700">Add</span> : null}
                   </button>
@@ -2336,6 +2273,68 @@ export default function PartnerProfileWizardPage() {
       </div>
 
       {/* Preview modal */}
+      <Modal
+        open={importOpen}
+        onOpenChange={setImportOpen}
+        title="Import from biodata"
+        description="Paste biodata text or upload a photo. We'll extract details for you."
+        size="md"
+      >
+        <div className="rounded-[22px] border border-border/70 bg-white shadow-sm transition focus-within:border-primary/30 focus-within:ring-4 focus-within:ring-primary/5">
+          {importImage ? (
+            <div className="px-3 pt-3">
+              <div className="inline-flex items-center gap-2 rounded-xl border border-border/70 bg-muted/30 px-2.5 py-1.5 text-xs text-foreground">
+                <ImagePlus className="h-3.5 w-3.5 text-primary" />
+                <span className="max-w-[220px] truncate">{importImage.name}</span>
+                <button
+                  type="button"
+                  onClick={() => setImportImage(null)}
+                  className="rounded-full p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+                  aria-label="Remove image"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </div>
+          ) : null}
+
+          <textarea
+            id="biodata-text"
+            value={importText}
+            onChange={(e) => setImportText(e.target.value)}
+            className="max-h-[260px] min-h-[120px] w-full resize-none bg-transparent px-4 py-3 text-sm text-foreground outline-none placeholder:text-muted-foreground/80"
+            placeholder="Paste biodata text, or upload a photo..."
+          />
+
+          <div className="flex items-center justify-between gap-3 border-t border-border/50 px-2 py-2">
+            <label className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-foreground" title="Upload biodata photo">
+              <ImagePlus className="h-5 w-5" />
+              <input
+                type="file"
+                accept="image/jpeg,image/jpg,image/png,image/webp,image/bmp,image/tiff,.jpg,.jpeg,.png,.webp,.bmp,.tiff"
+                className="hidden"
+                onChange={(e) => {
+                  const file = e.target.files?.[0] ?? null
+                  setImportImage(file)
+                  e.target.value = ''
+                }}
+              />
+            </label>
+
+            <button
+              type="button"
+              onClick={handleImportBiodata}
+              disabled={importing || (!importText.trim() && !importImage)}
+              className="inline-flex h-9 items-center gap-2 rounded-full bg-primary px-4 text-sm font-medium text-primary-foreground transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-45"
+            >
+              {importing ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowRight className="h-4 w-4" />}
+              {importing ? 'Extracting…' : 'Extract'}
+            </button>
+          </div>
+        </div>
+        {importMessage ? <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{importMessage}</p> : null}
+      </Modal>
+
       <Modal
         open={previewOpen}
         onOpenChange={setPreviewOpen}
