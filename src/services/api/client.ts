@@ -1,11 +1,10 @@
-import axios, { type AxiosError, type InternalAxiosRequestConfig } from 'axios'
+import axios, { type AxiosError } from 'axios'
 import { getAccessToken, getRefreshToken, saveTokens, clearTokens } from '@/services/storage/tokenStorage'
 import { useSessionStore } from '@/store/sessionStore'
-
-const API_URL = import.meta.env.VITE_API_URL || 'https://pelli-jodi-backend.benerjed.workers.dev/api/v1'
+import { PRIMARY_API_URL, type RetryConfig, tryFallbackOrRetry } from './baseUrl'
 
 export const apiClient = axios.create({
-  baseURL: API_URL,
+  baseURL: PRIMARY_API_URL,
   timeout: 30000,
   headers: { 'Content-Type': 'application/json' },
 })
@@ -16,38 +15,14 @@ apiClient.interceptors.request.use(async (config) => {
   return config
 })
 
-type RetryConfig = InternalAxiosRequestConfig & { _retry?: boolean; _transientRetry?: number }
-
-const TRANSIENT_STATUSES = new Set([502, 503, 504])
-const MAX_TRANSIENT_RETRIES = 2
-
-function isTransientFailure(error: AxiosError): boolean {
-  const status = error.response?.status
-  if (status === undefined) {
-    return error.code === 'ERR_NETWORK' || error.code === 'ECONNABORTED' || error.code === 'ETIMEDOUT'
-  }
-  return TRANSIENT_STATUSES.has(status)
-}
-
-const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
-
 apiClient.interceptors.response.use(
   (response) => response,
   async (error: AxiosError) => {
     const original = error.config as RetryConfig | undefined
     const url = original?.url ?? ''
-    const method = (original?.method ?? 'get').toLowerCase()
 
-    // Cloudflare Workers can transiently return 502/503/504 (or drop the request entirely, which
-    // browsers surface as a network error / CORS failure). Retrying idempotent GETs hides that.
-    if (original && method === 'get' && !url.includes('/auth/refresh/') && isTransientFailure(error)) {
-      const attempt = (original._transientRetry ?? 0) + 1
-      if (attempt <= MAX_TRANSIENT_RETRIES) {
-        original._transientRetry = attempt
-        await delay(500 * attempt)
-        return apiClient(original)
-      }
-    }
+    const retried = await tryFallbackOrRetry(apiClient, original, error)
+    if (retried) return retried
 
     const canRefresh =
       error.response?.status === 401 &&
