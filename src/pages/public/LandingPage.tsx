@@ -157,22 +157,22 @@ export default function LandingPage() {
                 >
                   <motion.div whileHover={{ y: -2 }} whileTap={{ scale: 0.98 }}>
                     <Button
-                      size="xl"
+                      size="default"
                       variant="gold"
-                      className="w-full border-0 shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/25 sm:w-auto"
+                      className="w-full border-0 px-6 text-sm font-semibold shadow-md shadow-primary/15 hover:shadow-lg hover:shadow-primary/20 sm:w-auto"
                       onClick={() => navigate('/register')}
                     >
-                      <UserPlus className="h-5 w-5" /> Create Profile
+                      <UserPlus className="h-4 w-4" /> Create Profile
                     </Button>
                   </motion.div>
                   <motion.div whileHover={{ y: -2 }} whileTap={{ scale: 0.98 }}>
                     <Button
-                      size="xl"
+                      size="default"
                       variant="outline"
-                      className="w-full border-0 bg-white/90 shadow-sm backdrop-blur sm:w-auto"
+                      className="w-full border-0 bg-white/90 px-6 text-sm font-semibold shadow-sm backdrop-blur sm:w-auto"
                       onClick={() => navigate('/login')}
                     >
-                      <LogIn className="h-5 w-5" /> Explore Matches
+                      <LogIn className="h-4 w-4" /> Explore Matches
                     </Button>
                   </motion.div>
                 </motion.div>
@@ -227,8 +227,8 @@ export default function LandingPage() {
                   >
                     <img
                       src="/images/landing/hero-couple.jpg"
-                      alt="Indian bride and groom holding hands"
-                      className="h-[360px] w-full object-cover object-[center_68%] sm:h-[480px] lg:h-[580px]"
+                      alt="Indian bride and groom"
+                      className="h-[380px] w-full bg-white object-contain object-top pt-2 sm:h-[500px] lg:h-[580px]"
                     />
                     <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/75 via-black/35 to-transparent p-5 text-white sm:p-6">
                       <div className="flex items-center gap-2 text-xs opacity-90 sm:text-sm">

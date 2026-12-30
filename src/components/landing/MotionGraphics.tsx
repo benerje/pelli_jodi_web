@@ -215,8 +215,21 @@ export function CompatibilityMotionGraph() {
   )
 }
 
-/** Animated Guna Milan summary card: everything appears together cleanly on view. */
+/** Animated Guna Milan summary card: everything appears together and loops the ring/score fill. */
 export function GunaMilanMotionChart() {
+  const ref = useRef<HTMLDivElement | null>(null)
+  const inView = useInView(ref, { margin: '-40px' })
+  const [filled, setFilled] = useState(true)
+
+  useEffect(() => {
+    if (!inView) return
+    const timer = window.setTimeout(
+      () => setFilled((prev) => !prev),
+      filled ? 2400 : 350
+    )
+    return () => window.clearTimeout(timer)
+  }, [inView, filled])
+
   const radius = 42
   const circumference = 2 * Math.PI * radius
   const gunas = 32
@@ -226,6 +239,7 @@ export function GunaMilanMotionChart() {
 
   return (
     <motion.div
+      ref={ref}
       initial={{ opacity: 0, y: 22 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '-40px' }}
@@ -234,7 +248,11 @@ export function GunaMilanMotionChart() {
     >
       {/* Ananya ♥ Roshan */}
       <div className="flex items-center justify-between gap-3 rounded-2xl bg-background/50 px-4 py-3">
-        <div className="flex items-center gap-2.5">
+        <motion.div
+          animate={{ opacity: filled ? 1 : 0, y: filled ? 0 : 12 }}
+          transition={{ duration: filled ? 0.45 : 0.2, ease: [0.22, 1, 0.36, 1] }}
+          className="flex items-center gap-2.5"
+        >
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
             <UserRound className="h-4.5 w-4.5" />
           </div>
@@ -242,17 +260,21 @@ export function GunaMilanMotionChart() {
             <div className="font-serif text-sm font-bold text-foreground">Ananya</div>
             <div className="text-[11px] text-muted-foreground">Rohini</div>
           </div>
-        </div>
+        </motion.div>
 
         <motion.div
-          animate={{ scale: [1, 1.15, 1] }}
-          transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
+          animate={{ opacity: [1, 0.45, 1], scale: [1, 1.15, 1] }}
+          transition={{ duration: 1.4, repeat: Infinity, ease: 'easeInOut' }}
           className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-accent shadow-sm"
         >
           <Heart className="h-4 w-4" fill="currentColor" />
         </motion.div>
 
-        <div className="flex items-center gap-2.5">
+        <motion.div
+          animate={{ opacity: filled ? 1 : 0, y: filled ? 0 : 12 }}
+          transition={{ duration: filled ? 0.45 : 0.2, ease: [0.22, 1, 0.36, 1] }}
+          className="flex items-center gap-2.5"
+        >
           <div className="text-right">
             <div className="font-serif text-sm font-bold text-foreground">Roshan</div>
             <div className="text-[11px] text-muted-foreground">Mrigashira</div>
@@ -260,7 +282,7 @@ export function GunaMilanMotionChart() {
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
             <UserRound className="h-4.5 w-4.5" />
           </div>
-        </div>
+        </motion.div>
       </div>
 
       {/* Gunas + Percentage + Excellent Match */}
@@ -285,15 +307,15 @@ export function GunaMilanMotionChart() {
               strokeWidth="9"
               strokeLinecap="round"
               strokeDasharray={circumference}
-              initial={{ strokeDashoffset: circumference }}
-              whileInView={{ strokeDashoffset: circumference * (1 - ratio) }}
-              viewport={{ once: true }}
-              transition={{ duration: 1.0, ease: [0.22, 1, 0.36, 1] }}
+              animate={{
+                strokeDashoffset: filled ? circumference * (1 - ratio) : circumference,
+              }}
+              transition={{ duration: filled ? 1.0 : 0.25, ease: [0.22, 1, 0.36, 1] }}
             />
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
             <span className="font-serif text-lg font-bold text-foreground">
-              <AnimatedCounter to={percentage} suffix="%" duration={1.0} />
+              {filled ? <AnimatedCounter to={percentage} suffix="%" duration={1.0} /> : '0%'}
             </span>
             <span className="text-[9px] font-semibold uppercase tracking-wider text-muted-foreground">
               Match
@@ -307,7 +329,7 @@ export function GunaMilanMotionChart() {
           </span>
           <div className="mt-2 flex items-baseline gap-1.5">
             <span className="font-serif text-3xl font-bold text-foreground">
-              <AnimatedCounter to={gunas} duration={1.0} />
+              {filled ? <AnimatedCounter to={gunas} duration={1.0} /> : 0}
               <span className="text-base font-medium text-muted-foreground"> / {maxGunas}</span>
             </span>
             <span className="text-sm font-semibold text-primary">Gunas</span>
@@ -907,37 +929,64 @@ export function ProfileChecklistMotion() {
       <ul className="mt-3.5 space-y-2">
         {MANDATORY_PROFILE_ITEMS.map((label, idx) => {
           const done = step >= idx + 1
+          const isLoading = step === idx
           return (
             <li
               key={label}
               className="flex items-center gap-2.5 rounded-xl bg-background/40 px-3 py-2 transition-colors duration-200"
             >
               <span className="relative flex h-4 w-4 shrink-0 items-center justify-center">
-                <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true">
-                  <motion.rect
-                    x="2.5"
-                    y="2.5"
-                    width="19"
-                    height="19"
-                    rx="5"
-                    animate={{
-                      fill: done ? '#EDE9FE' : '#FFFFFF',
-                      stroke: done ? '#8B5CF6' : '#CBD5E1',
-                    }}
-                    transition={{ duration: 0.2 }}
-                    strokeWidth="1.8"
-                  />
-                  <motion.path
-                    d="M 7.5 12.2 L 10.6 15.3 L 16.5 8.8"
-                    fill="none"
-                    stroke="#6D28D9"
-                    strokeWidth="2.2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    animate={{ pathLength: done ? 1 : 0, opacity: done ? 1 : 0 }}
-                    transition={{ duration: 0.25 }}
-                  />
-                </svg>
+                {isLoading ? (
+                  <motion.svg
+                    viewBox="0 0 24 24"
+                    className="h-4 w-4"
+                    aria-hidden="true"
+                    animate={{ rotate: 360 }}
+                    transition={{ duration: 0.75, repeat: Infinity, ease: 'linear' }}
+                  >
+                    <circle
+                      cx="12"
+                      cy="12"
+                      r="8.5"
+                      fill="none"
+                      stroke="#E9D5FF"
+                      strokeWidth="2.4"
+                    />
+                    <path
+                      d="M 12 3.5 A 8.5 8.5 0 0 1 20.5 12"
+                      fill="none"
+                      stroke="#8B5CF6"
+                      strokeWidth="2.4"
+                      strokeLinecap="round"
+                    />
+                  </motion.svg>
+                ) : (
+                  <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true">
+                    <motion.rect
+                      x="2.5"
+                      y="2.5"
+                      width="19"
+                      height="19"
+                      rx="5"
+                      animate={{
+                        fill: done ? '#8B5CF6' : '#FFFFFF',
+                        stroke: done ? '#8B5CF6' : '#CBD5E1',
+                      }}
+                      transition={{ duration: 0.2 }}
+                      strokeWidth="1.8"
+                    />
+                    <motion.path
+                      d="M 7.5 12.2 L 10.6 15.3 L 16.5 8.8"
+                      fill="none"
+                      stroke="#FFFFFF"
+                      strokeWidth="2.2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      animate={{ pathLength: done ? 1 : 0, opacity: done ? 1 : 0 }}
+                      transition={{ duration: 0.25 }}
+                    />
+                  </svg>
+                )}
               </span>
 
               <span
