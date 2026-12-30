@@ -6,6 +6,7 @@ import { z } from 'zod'
 import { motion } from 'framer-motion'
 import { Mail, Lock, Eye, EyeOff, ArrowRight, Loader2, ArrowLeft, Building2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { GoogleSignInButton } from '@/components/auth/GoogleSignInButton'
 import { login } from '@/services/api/auth'
 import { useSessionStore } from '@/store/sessionStore'
 
@@ -104,6 +105,14 @@ export default function LoginPage() {
               {isSubmitting ? <Loader2 className="h-5 w-5 animate-spin" /> : <>Sign In <ArrowRight className="h-5 w-5" /></>}
             </Button>
           </form>
+
+          <div className="my-5 flex items-center gap-3 text-xs text-muted-foreground">
+            <span className="h-px flex-1 bg-border" />
+            <span>or</span>
+            <span className="h-px flex-1 bg-border" />
+          </div>
+
+          <GoogleSignInButton onError={setError} />
 
           <div className="mt-6 text-center text-sm text-muted-foreground">
             Don't have an account?{' '}

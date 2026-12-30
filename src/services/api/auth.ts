@@ -24,6 +24,22 @@ export async function login(identifier: string, password: string): Promise<AuthR
   }
 }
 
+export async function googleLogin(input: { idToken?: string; accessToken?: string }): Promise<AuthResult> {
+  const res = await apiClient.post('/auth/google/', {
+    id_token: input.idToken,
+    access_token: input.accessToken,
+  })
+  const data = res.data.data
+  await saveTokens({ accessToken: data.access, refreshToken: data.refresh })
+  return {
+    userId: data.user.id,
+    profileComplete: data.profile?.status === 'active',
+    profileId: data.profile?.id ?? null,
+    role: data.user?.role ?? null,
+    user: data.user,
+  }
+}
+
 export async function register(input: { fullName: string; email: string; mobileNumber?: string; password: string }): Promise<AuthResult> {
   const res = await apiClient.post('/auth/register/', {
     full_name: input.fullName,
