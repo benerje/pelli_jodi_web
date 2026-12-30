@@ -78,6 +78,9 @@ function GoogleMark() {
   )
 }
 
+const DEFAULT_GOOGLE_CLIENT_ID =
+  '806152714439-hhpopl766vvvu6h2mfr1m35ohss4tkm7.apps.googleusercontent.com'
+
 export function GoogleSignInButton({
   label = 'Continue with Google',
   onError,
@@ -88,7 +91,7 @@ export function GoogleSignInButton({
   const navigate = useNavigate()
   const setSession = useSessionStore((s) => s.setSession)
   const [loading, setLoading] = useState(false)
-  const clientId = (import.meta.env.VITE_GOOGLE_CLIENT_ID || '').trim()
+  const clientId = (import.meta.env.VITE_GOOGLE_CLIENT_ID || DEFAULT_GOOGLE_CLIENT_ID).trim()
 
   useEffect(() => {
     if (clientId) {
