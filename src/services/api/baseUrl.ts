@@ -1,7 +1,7 @@
 import type { AxiosError, AxiosInstance, InternalAxiosRequestConfig } from 'axios'
 
 export const PRIMARY_API_URL =
-  import.meta.env.VITE_API_URL || 'https://pellijodi-api.onrender.com/api/v1'
+  import.meta.env.VITE_API_URL || 'http://localhost:8000/api/v1'
 
 export const FALLBACK_API_URL =
   import.meta.env.VITE_FALLBACK_API_URL || 'https://pelli-jodi-backend.benerjed.workers.dev/api/v1'
