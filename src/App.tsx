@@ -8,6 +8,7 @@ import { Navbar } from '@/components/navigation/Navbar'
 import { ProtectedRoute } from '@/components/common/ProtectedRoute'
 import { PartnerProtectedRoute } from '@/components/common/PartnerProtectedRoute'
 import LandingPage from '@/pages/public/LandingPage'
+import PrivacyPolicyPage from '@/pages/public/PrivacyPolicyPage'
 import LoginPage from '@/pages/auth/LoginPage'
 import RegisterPage from '@/pages/auth/RegisterPage'
 import ForgotPasswordPage from '@/pages/auth/ForgotPasswordPage'
@@ -38,6 +39,7 @@ const queryClient = new QueryClient({
 
 const router = createBrowserRouter([
   { path: '/', element: <><Navbar /><LandingPage /></> },
+  { path: '/privacy-policy', element: <><Navbar /><PrivacyPolicyPage /></> },
   { path: '/login', element: <LoginPage /> },
   { path: '/register', element: <RegisterPage /> },
   { path: '/forgot-password', element: <ForgotPasswordPage /> },

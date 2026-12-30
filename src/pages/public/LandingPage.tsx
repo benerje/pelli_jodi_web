@@ -684,12 +684,21 @@ export default function LandingPage() {
                   <ul className="mt-3 space-y-2">
                     {col.links.map((l) => (
                       <li key={l}>
-                        <a
-                          href="#"
-                          className="text-sm text-muted-foreground transition-colors hover:text-primary"
-                        >
-                          {l}
-                        </a>
+                        {l === 'Privacy Policy' ? (
+                          <Link
+                            to="/privacy-policy"
+                            className="text-sm text-muted-foreground transition-colors hover:text-primary"
+                          >
+                            {l}
+                          </Link>
+                        ) : (
+                          <a
+                            href="#"
+                            className="text-sm text-muted-foreground transition-colors hover:text-primary"
+                          >
+                            {l}
+                          </a>
+                        )}
                       </li>
                     ))}
                   </ul>
