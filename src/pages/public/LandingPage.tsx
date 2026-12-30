@@ -213,7 +213,7 @@ export default function LandingPage() {
                 initial={{ opacity: 0, scale: 0.94, y: 20 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 transition={{ duration: 0.85, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-                className="relative"
+                className="relative hidden md:block"
               >
                 <div className="relative mx-auto max-w-md lg:max-w-none">
                   <motion.div
@@ -251,7 +251,7 @@ export default function LandingPage() {
                       x: { duration: 0.6, delay: 0.45 },
                       y: { duration: 4.2, repeat: Infinity, ease: 'easeInOut' },
                     }}
-                    className="absolute left-3 top-4 w-40 rounded-2xl bg-white/92 p-2.5 shadow-xl backdrop-blur sm:-left-4 sm:top-8 sm:w-44 sm:p-3 lg:-left-6"
+                    className="absolute -left-6 top-8 hidden w-44 rounded-2xl bg-white/92 p-3 shadow-xl backdrop-blur md:block"
                   >
                     <div className="flex items-center gap-2.5 sm:gap-3">
                       <img
@@ -283,7 +283,7 @@ export default function LandingPage() {
                       x: { duration: 0.6, delay: 0.6 },
                       y: { duration: 5, repeat: Infinity, ease: 'easeInOut' },
                     }}
-                    className="absolute bottom-20 right-3 w-44 rounded-2xl bg-white/92 p-2.5 shadow-xl backdrop-blur sm:-right-4 sm:bottom-20 sm:w-48 sm:p-3 lg:-right-6"
+                    className="absolute -right-6 bottom-20 hidden w-48 rounded-2xl bg-white/92 p-3 shadow-xl backdrop-blur md:block"
                   >
                     <div className="flex items-center gap-2 text-xs font-semibold text-foreground sm:text-sm">
                       <Heart className="h-4 w-4 text-accent" fill="currentColor" /> Interest Sent
@@ -427,7 +427,7 @@ export default function LandingPage() {
               whileInView={{ opacity: 1, scale: 1 }}
               viewport={{ once: true, margin: '-60px' }}
               transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
-              className="relative"
+              className="relative hidden md:block"
             >
               <div className="absolute -inset-4 rounded-[2rem] bg-gradient-to-br from-primary/15 to-accent/15 blur-2xl" />
               <img
@@ -455,7 +455,7 @@ export default function LandingPage() {
                 whileInView={{ opacity: 1, scale: 1 }}
                 viewport={{ once: true, margin: '-60px' }}
                 transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
-                className="relative"
+                className="relative hidden md:block"
               >
                 <div className="absolute -inset-4 rounded-[2rem] bg-gradient-to-br from-accent/20 to-primary/20 blur-2xl" />
                 <img
